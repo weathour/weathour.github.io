@@ -133,7 +133,7 @@ lang: zh_CN
 [^masago]: 同作`p000041–p000048`。目光意义、唇形中的“杀”及两次失去意识、刺杀与自尽未遂，全部保持真砂的言说归属。
 [^takehiro]: 同作`p000049–p000056`。武弘想用眼色警告、指称妻子提出杀夫、获得处置选择与自尽。不据其自述确认真砂确说过那些话。
 [^title]: 李商隐《锦瑟》，[固定版本7910045](https://zh.wikisource.org/w/index.php?oldid=7910045)。此处读“追忆”与“当时已惘然”的关系，不裁定诗的生平本事。
-[^future]: Jacques Lacan, “The Function and Field of Speech and Language in Psychoanalysis”，*Écrits*, Bruce Fink译，2006，p247。本地`src-000639`字符655400–657850。将来完成时关于主体历史，不是物理时间倒转。
+[^future]: Jacques Lacan, “The Function and Field of Speech and Language in Psychoanalysis”，*Écrits*, Bruce Fink译，2006，p247。将来完成时关于主体历史，不是物理时间倒转。
 [^speakers]: 《竹林中》七个小标题及其正文`p000012–p000056`。前四段明确受检非违使询问，后三段场合各异。
 [^first-four]: 同作`p000012–p000025`。樵夫的反抗推测、放免对坠马和杀人的推断、老妇对无仇家的保证，均不同于其直接所见所知。
 [^knife]: 同作`p000056`，只有无法辨认的手，不能以电影新增情节指认来人。

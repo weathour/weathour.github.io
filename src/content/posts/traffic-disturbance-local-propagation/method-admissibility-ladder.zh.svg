@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1320" viewBox="0 0 720 1320" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1510" viewBox="0 0 720 1510" role="img" aria-labelledby="title desc">
   <title id="title">从全局频率响应到 Kakeya 型入射问题的方法资格阶梯</title>
   <desc id="desc">四层方法从传递函数和半群、局域时频表示、算子适配波包，逐步走向解耦与 Kakeya 型入射几何。每一层都标出问题、对象和升级条件。</desc>
   <defs>
@@ -16,7 +16,7 @@
     .small { font-size: 16px; fill: #65707a; }
     .gate { font-size: 16px; font-weight: 650; fill: #53606b; }
   </style>
-  <rect width="720" height="1320" rx="28" fill="#f7f5f0"/>
+  <rect width="720" height="1510" rx="28" fill="#f7f5f0"/>
   <text class="title" x="40" y="58">方法资格阶梯</text>
   <text class="subtitle" x="40" y="88">问题多要求一类结构，方法才向上走一层</text>
 
@@ -71,21 +71,26 @@
   <g id="gate23">
     <path d="M360 906V946" stroke="#69747e" stroke-width="3" marker-end="url(#arrow)"/>
     <rect x="125" y="914" width="470" height="42" rx="21" fill="#ffffff" stroke="#d7d3cd"/>
-    <text class="gate" x="360" y="942" text-anchor="middle">升级：方向分离、横截性与多尺度非聚集已证</text>
+    <text class="gate" x="360" y="942" text-anchor="middle">升级：分别核查各定理的适用条件</text>
   </g>
 
   <g id="h3" filter="url(#shadow)">
-    <rect x="36" y="966" width="648" height="218" rx="24" fill="#f1ebf8" stroke="#c5b2dd" stroke-width="2"/>
+    <rect x="36" y="966" width="648" height="400" rx="24" fill="#f1ebf8" stroke="#c5b2dd" stroke-width="2"/>
     <circle cx="92" cy="1020" r="34" fill="#7653a6"/>
     <text class="level" x="92" y="1030" text-anchor="middle" fill="#ffffff">H3</text>
-    <text class="card-title" x="146" y="1012">多尺度入射几何</text>
-    <text class="label" x="146" y="1044" fill="#684596">对象</text>
-    <text class="body" x="205" y="1044">解耦 · Furstenberg · Kakeya</text>
-    <text class="label" x="64" y="1096" fill="#684596">查询</text>
-    <text class="body" x="123" y="1096">多方向的包族能否被压进很小的时空并集</text>
-    <text class="small" x="64" y="1143">交通问题尚需自己定义管、方向、尺度与被约束的量</text>
+    <text class="card-title" x="146" y="1012">两类多尺度查询</text>
+    <text class="label" x="64" y="1062" fill="#684596">精细解耦：波包重组后的 L^p 大小</text>
+    <text class="small" x="64" y="1090">严格凸 C² 曲面，高斯曲率约为 1；p = 2(n+1)/(n−1)</text>
+    <text class="small" x="64" y="1115">各波包的加权 L^p 范数可比；每个指定球至多交 M 根管</text>
+    <line x1="64" y1="1134" x2="656" y2="1134" stroke="#c5b2dd"/>
+    <text class="label" x="64" y="1168" fill="#684596">Kakeya：管族有效部分的并集体积</text>
+    <text class="small" x="64" y="1196">三维单位球内 δ 管；a × b × 2 长方体至多容纳</text>
+    <text class="small" x="64" y="1221">100abδ^(-2) 根管；δ 足够小，且每管有效部分占比 ≥ λ</text>
+    <text class="small" x="64" y="1253">两项分别对应 Wang–Wu 定理 0.3、Wang–Zahl 定理 1.2</text>
+    <text class="small" x="64" y="1290">应用于交通：须匹配相应算子、管族与局域化误差</text>
+    <text class="small" x="64" y="1315">上列是定理条件摘要；具体结论及量词见正文所引原文</text>
   </g>
 
-  <rect x="70" y="1222" width="580" height="58" rx="20" fill="#ffffff" stroke="#d8d5cf"/>
-  <text class="body" x="360" y="1258" text-anchor="middle">层级表示证明义务，不是“先进程度”排名</text>
+  <rect x="70" y="1400" width="580" height="58" rx="20" fill="#ffffff" stroke="#d8d5cf"/>
+  <text class="body" x="360" y="1436" text-anchor="middle">层级表示证明义务，不是“先进程度”排名</text>
 </svg>
