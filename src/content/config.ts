@@ -12,6 +12,14 @@ const postsCollection = defineCollection({
 		tags: z.array(z.string()).optional().default([]),
 		category: z.string().optional().nullable().default(""),
 		lang: z.string().optional().default(""),
+		lixue: z
+			.object({
+				nodes: z.array(z.string()).optional().default([]),
+				concepts: z.array(z.string()).optional().default([]),
+				refs: z.array(z.string()).optional().default([]),
+				role: z.string().optional().default(""),
+			})
+			.optional(),
 
 		/* For internal use */
 		prevTitle: z.string().default(""),

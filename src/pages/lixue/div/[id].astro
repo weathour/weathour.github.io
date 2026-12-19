@@ -1,0 +1,175 @@
+---
+import LixueRelatedPosts from "@/components/lixue/LixueRelatedPosts.astro";
+import LixueLayout from "@/layouts/LixueLayout.astro";
+import {
+	formatGlobalRefLabel,
+	getConcepts,
+	getTopology,
+	resolveGlobalRef,
+} from "@/lib/lixue/data";
+import { getBlogPostsForNode } from "@/lib/lixue/post-links";
+import type { ReservedDivision } from "@/lib/lixue/types";
+
+export function getStaticPaths() {
+	const topo = getTopology();
+	return topo.reservedDivisions.map((div) => ({
+		params: { id: div.id },
+		props: { div },
+	}));
+}
+
+interface Props {
+	div: ReservedDivision;
+}
+
+const { div } = Astro.props;
+const topo = getTopology();
+const linkedPosts = await getBlogPostsForNode(div.id);
+const knownTerms = new Set(getConcepts().all.map((c) => c.term));
+const nodeMap = new Map(topo.nodes.map((n) => [n.id, n]));
+const upstreamNodes = div.upstreamRoots
+	.map((id) => nodeMap.get(id))
+	.filter((n): n is NonNullable<typeof n> => Boolean(n));
+---
+
+<LixueLayout
+	title={`留位学部：${div.title}`}
+	description={`立学八学部之「${div.title}」留位规划、上游哲学根基与待展开问题。`}
+	breadcrumbs={[
+		{ label: "体系全图", href: "/lixue/" },
+		{ label: `留位 · ${div.title}` },
+	]}
+	pagefindTitle={`立学留位学部：${div.title}`}
+>
+	<div class="lx-page-card">
+	<div class="lx-reading-col">
+		<header style="margin-bottom: 1.5rem;">
+			<div class="lx-page-kicker">
+				<span>L3 往后留位（八学部完整版图）</span>
+				<span class="lx-tree-badge">尚未成书 · 存问留位</span>
+			</div>
+			<h1 class="lx-page-title">{div.title}</h1>
+			<p class="lx-page-lead">{div.question}</p>
+			<div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+				<a href={`/lixue/?node=${div.id}`} class="lx-mini-btn">在体系全图中定位</a>
+				<a href="/lixue/doc/map-doc/" class="lx-mini-btn">阅读《诸学总图》原文 →</a>
+			</div>
+		</header>
+
+		{div.featuredQuestion && (
+			<section class="lx-epistemic-banner tone-accent" style="margin-bottom:1.5rem;">
+				<span class="lx-epistemic-tag">合论总问</span>
+				<p style="margin:0; font-family:var(--lx-font-serif); font-size:0.98rem; line-height:1.75; flex:1 1 18rem;">
+					{div.featuredQuestion}
+				</p>
+			</section>
+		)}
+
+		<!-- Upstream Pillars -->
+		<section style="margin-bottom: 2rem;">
+			<h2 style="font-family:var(--lx-font-serif); font-size:1.22rem; margin:0 0 0.75rem; padding-bottom:0.32rem; border-bottom:1px solid var(--lx-border);">
+				所挂接的上游哲学根基与已有诸学
+			</h2>
+			<div class="lx-grid-2">
+				{upstreamNodes.map((n) => (
+					<a href={n.href} class="lx-card lx-card-interactive" style="display:block;">
+						<div style="display:flex; align-items:center; gap:0.4rem; margin-bottom:0.3rem;">
+							<span class="lx-result-id">{n.short}</span>
+							<strong style="font-family:var(--lx-font-serif);">{n.label}</strong>
+						</div>
+						<p style="margin:0; font-size:0.83rem; color:var(--lx-ink-muted); line-height:1.55;">
+							{n.question}
+						</p>
+					</a>
+				))}
+			</div>
+		</section>
+
+		<!-- Specialized Field Foundations (from 互证与改判) -->
+		{div.foundations.length > 0 && (
+			<section style="margin-bottom: 2rem;">
+				<h2 style="font-family:var(--lx-font-serif); font-size:1.22rem; margin:0 0 0.75rem; padding-bottom:0.32rem; border-bottom:1px solid var(--lx-border);">
+					已从《根本哲学》建立的专学理论起点
+				</h2>
+				<div style="display:flex; flex-direction:column; gap:0.85rem;">
+					{div.foundations.map((f) => (
+						<article class="lx-card" style="border-left:3.5px solid var(--lx-accent);">
+							<h3 style="font-family:var(--lx-font-serif); font-size:1.05rem; margin:0 0 0.45rem;">
+								{f.name}
+							</h3>
+							<p style="margin:0 0 0.55rem; font-size:0.9rem; font-family:var(--lx-font-serif); line-height:1.72;">
+								<strong>已由根本哲学给出的规定：</strong>{f.established}
+							</p>
+							<p style="margin:0 0 0.6rem; font-size:0.88rem; color:var(--lx-ink-muted); line-height:1.68;">
+								<strong style="color:var(--lx-revise);">尚待本学部独立补足的根据：</strong>{f.openProblem}
+							</p>
+							{f.refs.length > 0 && (
+								<div style="display:flex; flex-wrap:wrap; gap:0.3rem;">
+									{f.refs.map((r) => {
+										const m = resolveGlobalRef(r.globalId);
+										return m ? (
+											<a href={m.href} class="lx-chip" data-node={r.globalId}>
+												{formatGlobalRefLabel(r.globalId)} {m.title}
+											</a>
+										) : null;
+									})}
+								</div>
+							)}
+						</article>
+					))}
+				</div>
+			</section>
+		)}
+
+		<!-- Subfields from 诸学总图 -->
+		<section style="margin-bottom: 2rem;">
+			<h2 style="font-family:var(--lx-font-serif); font-size:1.22rem; margin:0 0 0.75rem; padding-bottom:0.32rem; border-bottom:1px solid var(--lx-border);">
+				预留研究方向（依《诸学总图》）
+			</h2>
+			<div class="lx-table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>方向</th>
+							<th>凭自己要解决的问题</th>
+							<th>与体系其他部分的接口</th>
+						</tr>
+					</thead>
+					<tbody>
+						{div.subfields.map((sf) => (
+							<tr>
+								<td style="font-weight:700; white-space:nowrap;">{sf.name}</td>
+								<td style="font-family:var(--lx-font-serif);">{sf.question}</td>
+								<td style="color:var(--lx-ink-muted);">{sf.connects}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<!-- Bridge Concepts -->
+		<section class="lx-card">
+			<div style="font-size:0.82rem; font-weight:700; color:var(--lx-concept); margin-bottom:0.5rem;">
+				已可由现行著作接入的桥梁概念
+			</div>
+			<div style="display:flex; flex-wrap:wrap; gap:0.38rem;">
+				{div.bridgeConcepts.map((term) =>
+					knownTerms.has(term) ? (
+						<a
+							href={`/lixue/c/${encodeURIComponent(term)}/`}
+							class="lx-chip is-concept"
+						>
+							{term} →
+						</a>
+					) : (
+						<span class="lx-chip">{term}</span>
+					),
+				)}
+			</div>
+		</section>
+
+		<LixueRelatedPosts posts={linkedPosts} heading="博客中的具体展开与作品" />
+	</div>
+	</div>
+</LixueLayout>

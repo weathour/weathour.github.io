@@ -1,0 +1,169 @@
+---
+import { getBooksCatalog, getDocs, getTopology } from "@/lib/lixue/data";
+
+interface Props {
+	currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const books = getBooksCatalog();
+const topo = getTopology();
+const docs = getDocs();
+
+const rootBooks = books.filter((b) => b.seriesId === "roots");
+const practiceBooks = books.filter((b) => b.seriesId === "practice");
+const exprBooks = books.filter((b) => b.seriesId === "expression");
+
+const coreDocs = docs.markdownDocs.filter(
+	(d) => d.epistemicStatus === "foundation" || d.epistemicStatus === "method",
+);
+const topicDocs = docs.markdownDocs.filter(
+	(d) =>
+		d.epistemicStatus === "synthesis" ||
+		d.epistemicStatus === "audit" ||
+		d.epistemicStatus === "open" ||
+		d.epistemicStatus === "discussion-draft",
+);
+
+const inDiv = currentPath.startsWith("/lixue/div/");
+const inDoc = currentPath.startsWith("/lixue/doc/");
+
+function isActive(href: string): boolean {
+	return currentPath.startsWith(href);
+}
+---
+
+<aside id="lx-sidebar" class="lx-sidebar onload-animation" style="animation-delay: 80ms;" aria-label="立学目录">
+	<details class="lx-tree-group" open>
+		<summary>哲学根基</summary>
+		<div class="lx-tree-list">
+			{rootBooks.map((b) => (
+				<a
+					href={`/lixue/t/${b.slug}/`}
+					class:list={[
+						"lx-tree-item",
+						{ "is-active": isActive(`/lixue/t/${b.slug}/`) },
+					]}
+				>
+					<span class="lx-tree-code">{b.code} {b.roman}</span>
+					<span>{b.title}</span>
+				</a>
+			))}
+			<a
+				href="/lixue/doc/appendix-1/"
+				class:list={[
+					"lx-tree-item",
+					{ "is-active": isActive("/lixue/doc/appendix-1/") },
+				]}
+			>
+				<span class="lx-tree-code">附 1</span>
+				<span>独任与自由</span>
+			</a>
+		</div>
+	</details>
+
+	<details class="lx-tree-group" open>
+		<summary>已成诸学</summary>
+		<div class="lx-tree-list">
+			{practiceBooks.map((b) => (
+				<a
+					href={`/lixue/t/${b.slug}/`}
+					class:list={[
+						"lx-tree-item",
+						{ "is-active": isActive(`/lixue/t/${b.slug}/`) },
+					]}
+				>
+					<span class="lx-tree-code">{b.code} {b.roman}</span>
+					<span>{b.title}</span>
+				</a>
+			))}
+			{exprBooks.map((b) =>
+				b.status === "active" ? (
+					<a
+						href={`/lixue/t/${b.slug}/`}
+						class:list={[
+							"lx-tree-item",
+							{ "is-active": isActive(`/lixue/t/${b.slug}/`) },
+						]}
+					>
+						<span class="lx-tree-code">{b.code} {b.roman}</span>
+						<span>{b.title}</span>
+					</a>
+				) : (
+					<a
+						href={`/lixue/?node=${b.slug}`}
+						class="lx-tree-item is-frozen"
+						title="暂冻留位"
+					>
+						<span class="lx-tree-code">{b.code} {b.roman}</span>
+						<span>{b.title}</span>
+						<span class="lx-tree-badge">冻</span>
+					</a>
+				),
+			)}
+			<a
+				href="/lixue/doc/essay-academy/"
+				class:list={[
+					"lx-tree-item",
+					{ "is-active": isActive("/lixue/doc/essay-academy/") },
+				]}
+			>
+				<span class="lx-tree-code">合论</span>
+				<span>学问归谁掌握</span>
+			</a>
+		</div>
+	</details>
+
+	<details class="lx-tree-group" open={inDiv}>
+		<summary>往后留位</summary>
+		<div class="lx-tree-list">
+			{topo.reservedDivisions.map((div) => (
+				<a
+					href={`/lixue/div/${div.id}/`}
+					class:list={[
+						"lx-tree-item is-reserved",
+						{ "is-active": isActive(`/lixue/div/${div.id}/`) },
+					]}
+				>
+					<span class="lx-tree-code">留</span>
+					<span>{div.title}</span>
+				</a>
+			))}
+		</div>
+	</details>
+
+	<details class="lx-tree-group" open={inDoc}>
+		<summary>纲领 · 回审 · 存本</summary>
+		<div class="lx-tree-list">
+			{coreDocs.map((d) => (
+				<a
+					href={`/lixue/doc/${d.slug}/`}
+					class:list={[
+						"lx-tree-item",
+						{ "is-active": isActive(`/lixue/doc/${d.slug}/`) },
+					]}
+				>
+					<span class="lx-tree-code">纲</span>
+					<span>{d.title}</span>
+				</a>
+			))}
+			{topicDocs.map((d) => (
+				<a
+					href={`/lixue/doc/${d.slug}/`}
+					class:list={[
+						"lx-tree-item",
+						{ "is-active": isActive(`/lixue/doc/${d.slug}/`) },
+					]}
+				>
+					<span class="lx-tree-code">
+						{d.epistemicStatus === "discussion-draft" ? "存" : "论"}
+					</span>
+					<span>{d.title}</span>
+					{d.epistemicStatus === "discussion-draft" && (
+						<span class="lx-tree-badge is-draft">底稿</span>
+					)}
+				</a>
+			))}
+		</div>
+	</details>
+</aside>

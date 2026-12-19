@@ -9,6 +9,11 @@ tags: [白色相簿2, 日本文学, 夏目漱石, 鲁迅, 乡土中国, 拉康, 
 category: '文艺作品评论'
 draft: false
 lang: zh_CN
+lixue:
+  role: '文艺细读与具体世界'
+  nodes: ['div-world', 'roots-5']
+  concepts: ['承认', '承诺', '话语']
+  refs: ['社:11.11']
 ---
 
 > 本文涉及《白色相簿2》IC 与夏目漱石《心》的关键情节。游戏中文短引据日文脚本译写。封面为原创概念图。[^source]

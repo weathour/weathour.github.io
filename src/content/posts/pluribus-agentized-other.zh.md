@@ -9,6 +9,11 @@ tags: ["Pluribus", "拉康", "齐泽克", "亲密关系", "共同生活"]
 category: "文艺作品评论"
 draft: false
 lang: "zh_CN"
+lixue:
+  role: '文艺细读与具体世界'
+  nodes: ['roots-3', 'div-subject', 'div-world']
+  concepts: ['欲望', '承认', '共同自由', '自我']
+  refs: ['主:3.1', '价:5.4']
 ---
 
 本文涉及《Pluribus》第一季的完整情节。

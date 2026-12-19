@@ -5,7 +5,10 @@ declare global {
 		// type from '@swup/astro' is incorrect
 		swup: AstroIntegration;
 		pagefind: {
-			search: (query: string) => Promise<{
+			search: (
+				query: string,
+				options?: { filters?: Record<string, string | string[]> },
+			) => Promise<{
 				results: Array<{
 					data: () => Promise<SearchResult>;
 				}>;

@@ -1,0 +1,44 @@
+---
+import LixueTopologyMap from "@/components/lixue/LixueTopologyMap.svelte";
+import LixueLayout from "@/layouts/LixueLayout.astro";
+import { getConcepts, getTopology } from "@/lib/lixue/data";
+
+const topology = getTopology();
+const concepts = getConcepts();
+const topConcepts = concepts.shared.slice(0, 10);
+---
+
+<LixueLayout
+	title="立学"
+	description="立学：世界、人的形成与自由 —— 从根本哲学展开的树网体系。"
+	showSidebar={false}
+	pagefindTitle="立学 · 体系脉络全图"
+>
+	<section class="lx-page-card" id="map" aria-label="立学体系脉络全图">
+		<header style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:0.5rem 1.2rem; margin-bottom:1.15rem;">
+			<div style="display:flex; align-items:baseline; gap:0.75rem; flex-wrap:wrap;">
+				<h1 class="lx-page-title" style="margin:0;">立学</h1>
+				<span style="font-size:0.92rem; color:var(--lx-ink-muted);">
+					世界、人的形成与自由 —— 从根本哲学展开的树网体系
+				</span>
+			</div>
+		</header>
+
+		<LixueTopologyMap
+			client:load
+			topology={topology}
+			topConcepts={topConcepts}
+		/>
+
+		<nav
+			aria-label="核心延伸入口"
+			style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0.5rem 1.5rem; margin-top:1.35rem; padding-top:1rem; border-top:1px dashed var(--lx-border); font-size:0.84rem; color:var(--lx-ink-muted);"
+		>
+			<a href="/lixue/doc/plan/" class="lx-lineage-link">立学总纲</a>
+			<a href="/lixue/doc/positions/" class="lx-lineage-link">基本立场</a>
+			<a href="/lixue/compare/" class="lx-lineage-link">六书对读与互证改判</a>
+			<a href="/lixue/c/" class="lx-lineage-link">跨卷概念谱系</a>
+			<a href="/lixue/sources/" class="lx-lineage-link">原典谱系</a>
+		</nav>
+	</section>
+</LixueLayout>

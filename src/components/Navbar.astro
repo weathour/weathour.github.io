@@ -27,6 +27,14 @@ let links: NavBarLink[] = navBarConfig.links.map(
 				url: url(item.url, locale),
 			};
 		}
+		if (item.url === "/lixue/") {
+			return {
+				...item,
+				name: "立学",
+				url: "/lixue/",
+				noSwup: true,
+			};
+		}
 		if (!item.external) {
 			return {
 				...item,
@@ -54,8 +62,13 @@ const switchHref = switchLocalePath(pathname, switchLocale);
         </a>
         <div class="hidden md:flex">
             {links.map((l) => {
+                const isLixueActive = l.url === "/lixue/" && pathname.startsWith("/lixue");
                 return <a aria-label={l.name} href={l.url} target={l.external ? "_blank" : null}
-                          class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"
+                          data-no-swup={l.noSwup ? "" : undefined}
+                          class:list={[
+                              "btn-plain scale-animation rounded-lg h-11 font-bold px-3 lg:px-5 whitespace-nowrap active:scale-95",
+                              { "current-theme-btn": isLixueActive },
+                          ]}
                 >
                     <div class="flex items-center">
                         {l.name}

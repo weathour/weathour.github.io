@@ -13,6 +13,7 @@ let result: SearchResult[] = [];
 let isSearching = false;
 let pagefindLoaded = false;
 let initialized = false;
+let scope: "blog" | "lixue" | "all" = "blog";
 const locale = getLocaleFromPath(window.location.pathname);
 
 const fakeResult: SearchResult[] = [
@@ -66,9 +67,15 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 		let searchResults: SearchResult[] = [];
 
 		if (import.meta.env.PROD && pagefindLoaded && window.pagefind) {
-			const response = await window.pagefind.search(keyword);
+			const searchOptions =
+				scope === "blog"
+					? { filters: { section: "博客" } }
+					: scope === "lixue"
+						? { filters: { section: "立学" } }
+						: undefined;
+			const response = await window.pagefind.search(keyword, searchOptions);
 			searchResults = await Promise.all(
-				response.results.map((item) => item.data()),
+				response.results.slice(0, 12).map((item) => item.data()),
 			);
 		} else if (import.meta.env.DEV) {
 			searchResults = fakeResult;
@@ -128,12 +135,14 @@ onMount(() => {
 });
 
 $: if (initialized && keywordDesktop) {
+	void scope;
 	(async () => {
 		await search(keywordDesktop, true);
 	})();
 }
 
 $: if (initialized && keywordMobile) {
+	void scope;
 	(async () => {
 		await search(keywordMobile, false);
 	})();
@@ -174,9 +183,26 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
         >
     </div>
 
+    <!-- scope selector -->
+    <div class="flex items-center gap-1 px-2 pt-2 pb-1 text-xs">
+        <button type="button" on:click={() => { scope = "blog"; }}
+                class="px-2.5 py-1 rounded-md font-medium transition {scope === 'blog' ? 'bg-[var(--primary)] text-white' : 'text-black/60 dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10'}">
+            博客
+        </button>
+        <button type="button" on:click={() => { scope = "lixue"; }}
+                class="px-2.5 py-1 rounded-md font-medium transition {scope === 'lixue' ? 'bg-[var(--primary)] text-white' : 'text-black/60 dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10'}">
+            立学
+        </button>
+        <button type="button" on:click={() => { scope = "all"; }}
+                class="px-2.5 py-1 rounded-md font-medium transition {scope === 'all' ? 'bg-[var(--primary)] text-white' : 'text-black/60 dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10'}">
+            全站
+        </button>
+    </div>
+
     <!-- search results -->
     {#each result as item}
         <a href={item.url}
+           data-no-swup={item.url.startsWith('/lixue') ? '' : undefined}
            class="transition first-of-type:mt-2 lg:first-of-type:mt-0 group block
        rounded-xl text-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
             <div class="transition text-90 inline-flex font-bold group-hover:text-[var(--primary)]">

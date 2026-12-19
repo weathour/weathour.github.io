@@ -1,0 +1,159 @@
+---
+import LixueResultCard from "@/components/lixue/LixueResultCard.astro";
+import LixueLayout from "@/layouts/LixueLayout.astro";
+import { getActiveBooksCatalog, getBookFull } from "@/lib/lixue/data";
+import { renderLixueHtml } from "@/lib/lixue/render";
+
+export function getStaticPaths() {
+	return getActiveBooksCatalog().map((b) => ({
+		params: { slug: b.slug },
+	}));
+}
+
+const { slug } = Astro.params;
+const book = getBookFull(slug);
+const introChapters = book.chapters.filter(
+	(ch) => ch.number <= book.introChapters,
+);
+const nextChapterNum = book.introChapters + 1;
+const hasNext = book.chapters.some((ch) => ch.number === nextChapterNum);
+---
+
+<LixueLayout
+	title={`${book.title} · 总论连读`}
+	description={`连续阅读《${book.title}》前 ${book.introChapters} 章总论。`}
+	breadcrumbs={[
+		{ label: `${book.code} ${book.roman} ${book.title}`, href: `/lixue/t/${book.slug}/` },
+		{ label: `总论连读（第 1–${book.introChapters} 章）` },
+	]}
+	indexable={false}
+>
+	<div class="lx-page-card">
+	<div id="lx-chapter-root" class="lx-reading-col">
+		<div class="lx-toolbar">
+			<div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+				<a href={`/lixue/t/${book.slug}/`} class="lx-mini-btn">← 返回全书纲要</a>
+				<span style="color:var(--lx-ink-muted);">
+					总论独立连读 · 第 1–{book.introChapters} 章
+				</span>
+			</div>
+			<button type="button" id="lx-skeleton-toggle" class="lx-mini-btn">
+				只看框架（隐藏散论与证明）
+			</button>
+		</div>
+
+		<header style="margin-bottom: 1.8rem;">
+			<div class="lx-page-kicker">
+				<span>{book.code} {book.roman} · {book.title}</span>
+				<span>· 总论独立读本</span>
+			</div>
+			<h1 class="lx-page-title">总论（第 1–{book.introChapters} 章）</h1>
+			<p class="lx-page-lead">{book.question}</p>
+		</header>
+
+		<div class="lx-prose">
+			{introChapters.map((ch) => (
+				<section style="margin-bottom: 3rem;">
+					<h2 style="font-size:1.45rem; border-bottom:2px solid var(--lx-accent-border); padding-bottom:0.4rem;">
+						<span style="font-family:var(--lx-font-mono); font-size:0.85rem; color:var(--lx-accent); margin-right:0.45rem;">
+							{ch.label}
+						</span>
+						{ch.title}
+					</h2>
+					{ch.sections.map((sec) => (
+						<div id={sec.id} style="margin-top:1.4rem;">
+							{sec.title && <h3>{sec.number ? `§ ${sec.number}　${sec.title}` : sec.title}</h3>}
+							{sec.blocks.map((blk) => {
+								if (blk.type === "paragraph") {
+									return (
+										<p class="lx-prose-para" set:html={renderLixueHtml(blk.html)} />
+									);
+								}
+								if (blk.type === "result") {
+									return (
+										<LixueResultCard
+											block={blk}
+											bookCode={book.code}
+											selfHref={`/lixue/t/${book.slug}/${String(ch.number).padStart(2, "0")}/#r${blk.id}`}
+										/>
+									);
+								}
+								if (blk.type === "table") {
+									return (
+										<div class="lx-table-wrap">
+											<table>
+												<thead>
+													<tr>
+														{blk.headers.map((h) => (
+															<th set:html={renderLixueHtml(h)} />
+														))}
+													</tr>
+												</thead>
+												<tbody>
+													{blk.rows.map((row) => (
+														<tr>
+															{row.map((cell) => (
+																<td set:html={renderLixueHtml(cell)} />
+															))}
+														</tr>
+													))}
+												</tbody>
+											</table>
+										</div>
+									);
+								}
+								if (blk.type === "diagram") {
+									return (
+										<figure class="lx-diagram-card">
+											<div set:html={blk.svg} />
+											{blk.caption && (
+												<figcaption class="lx-diagram-caption">{blk.caption}</figcaption>
+											)}
+										</figure>
+									);
+								}
+								return null;
+							})}
+						</div>
+					))}
+				</section>
+			))}
+		</div>
+
+		<nav class="lx-pager" aria-label="继续阅读">
+			<a href={`/lixue/t/${book.slug}/`} class="lx-pager-link">
+				<span style="font-size:0.75rem; color:var(--lx-ink-faint);">返回本卷</span>
+				<strong style="font-family:var(--lx-font-serif);">{book.title} · 纲要与目录</strong>
+			</a>
+			{hasNext ? (
+				<a
+					href={`/lixue/t/${book.slug}/${String(nextChapterNum).padStart(2, "0")}/`}
+					class="lx-pager-link is-next"
+				>
+					<span style="font-size:0.75rem; color:var(--lx-ink-faint);">接读正文下一章 →</span>
+					<strong style="font-family:var(--lx-font-serif);">
+						第 {nextChapterNum} 章 · {book.chapters.find((c) => c.number === nextChapterNum)?.title}
+					</strong>
+				</a>
+			) : (
+				<a href="/lixue/" class="lx-pager-link is-next">
+					<span style="font-size:0.75rem; color:var(--lx-ink-faint);">回到体系全图 →</span>
+					<strong style="font-family:var(--lx-font-serif);">立学全图</strong>
+				</a>
+			)}
+		</nav>
+	</div>
+	</div>
+
+	<script is:inline>
+		(function () {
+			var btn = document.getElementById("lx-skeleton-toggle");
+			var root = document.getElementById("lx-chapter-root");
+			if (!btn || !root) return;
+			btn.addEventListener("click", function () {
+				var on = root.classList.toggle("lx-skeleton-mode");
+				btn.textContent = on ? "恢复完整正文" : "只看框架（隐藏散论与证明）";
+			});
+		})();
+	</script>
+</LixueLayout>

@@ -32,6 +32,9 @@ export function switchLocalePath(
 ): string {
 	const stripped = stripLocaleFromPath(pathname);
 	const normalized = stripped.startsWith("/") ? stripped : `/${stripped}`;
+	if (normalized === "/lixue" || normalized.startsWith("/lixue/")) {
+		return targetLocale === EN_LOCALE ? "/en/" : normalized;
+	}
 	return targetLocale === EN_LOCALE
 		? `${getLocalePrefix(targetLocale)}${normalized}`.replace(/\/+/g, "/")
 		: normalized;

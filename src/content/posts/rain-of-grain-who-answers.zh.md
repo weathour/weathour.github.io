@@ -9,6 +9,11 @@ published: 2026-09-08
 draft: false
 lang: zh_CN
 updated: 2026-12-10
+lixue:
+  role: '具体处境展开'
+  nodes: ['roots-3', 'practice-3', 'expr-5']
+  concepts: ['主体', '主体化', '能指', '人工智能体']
+  refs: ['主:1.1', '主:14.2']
 ---
 
 ## 文章改得更完整以后

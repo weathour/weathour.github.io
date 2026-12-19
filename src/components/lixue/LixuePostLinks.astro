@@ -1,0 +1,117 @@
+---
+import {
+	formatGlobalRefLabel,
+	getConcepts,
+	getTopology,
+	resolveGlobalRef,
+} from "@/lib/lixue/data";
+
+interface LixueFrontmatter {
+	nodes?: string[];
+	concepts?: string[];
+	refs?: string[];
+	role?: string;
+}
+
+interface Props {
+	lixue?: LixueFrontmatter;
+}
+
+const { lixue } = Astro.props;
+
+const topo = getTopology();
+const nodeMap = new Map(topo.nodes.map((n) => [n.id, n]));
+const knownTerms = new Set(getConcepts().all.map((c) => c.term));
+
+const resolvedNodes = (lixue?.nodes ?? [])
+	.map((id) => nodeMap.get(id))
+	.filter((n): n is NonNullable<typeof n> => Boolean(n));
+
+const resolvedConcepts = (lixue?.concepts ?? []).filter((t) =>
+	knownTerms.has(t),
+);
+
+const resolvedRefs = (lixue?.refs ?? [])
+	.map((gid) => ({ gid, meta: resolveGlobalRef(gid) }))
+	.filter((x) => Boolean(x.meta));
+
+const hasAny =
+	resolvedNodes.length > 0 ||
+	resolvedConcepts.length > 0 ||
+	resolvedRefs.length > 0;
+---
+
+{hasAny && (
+	<aside
+		aria-label="相关立学脉络"
+		class="mb-6 rounded-xl border border-dashed border-[var(--line-divider)] bg-[var(--license-block-bg)] px-5 py-4 transition"
+	>
+		<div class="flex items-center justify-between gap-2 flex-wrap mb-2.5">
+			<div class="flex items-center gap-2 text-sm font-bold text-black/80 dark:text-white/85">
+				<span class="inline-block w-1.5 h-3.5 rounded-sm bg-[var(--primary)]"></span>
+				<span>相关立学脉络</span>
+				{lixue?.role && (
+					<span class="text-xs font-normal px-2 py-0.5 rounded-md bg-[var(--btn-regular-bg)] text-[var(--btn-content)]">
+						{lixue.role}
+					</span>
+				)}
+			</div>
+			<a
+				href="/lixue/"
+				data-no-swup
+				class="text-xs text-[var(--primary)] hover:underline"
+			>
+				查看体系全图 →
+			</a>
+		</div>
+
+		<div class="flex flex-col gap-2 text-sm">
+			{resolvedNodes.length > 0 && (
+				<div class="flex items-baseline flex-wrap gap-1.5">
+					<span class="text-xs text-black/45 dark:text-white/45 mr-1">体系位置</span>
+					{resolvedNodes.map((n) => (
+						<a
+							href={n.href}
+							data-no-swup
+							class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-medium bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] text-[var(--btn-content)] dark:text-white/85 transition"
+						>
+							<span class="opacity-70">{n.short}</span>
+							<span>{n.label}</span>
+						</a>
+					))}
+				</div>
+			)}
+
+			{resolvedConcepts.length > 0 && (
+				<div class="flex items-baseline flex-wrap gap-1.5">
+					<span class="text-xs text-black/45 dark:text-white/45 mr-1">相关概念</span>
+					{resolvedConcepts.map((term) => (
+						<a
+							href={`/lixue/c/${encodeURIComponent(term)}/`}
+							data-no-swup
+							class="inline-flex items-center px-2 py-0.5 rounded-md text-xs text-black/65 dark:text-white/70 hover:text-[var(--primary)] border border-[var(--line-divider)] bg-[var(--card-bg)] transition"
+						>
+							{term}
+						</a>
+					))}
+				</div>
+			)}
+
+			{resolvedRefs.length > 0 && (
+				<div class="flex items-baseline flex-wrap gap-1.5">
+					<span class="text-xs text-black/45 dark:text-white/45 mr-1">原论锚点</span>
+					{resolvedRefs.map(({ gid, meta }) => (
+						<a
+							href={meta!.href}
+							data-no-swup
+							class="inline-flex items-center gap-1 text-xs text-black/60 dark:text-white/65 hover:text-[var(--primary)] hover:underline mr-2 transition"
+						>
+							<span class="font-mono text-[var(--primary)]">{formatGlobalRefLabel(gid)}</span>
+							<span>{meta!.title}</span>
+						</a>
+					))}
+				</div>
+			)}
+		</div>
+	</aside>
+)}

@@ -1,0 +1,205 @@
+---
+import LixueLayout from "@/layouts/LixueLayout.astro";
+import {
+	formatGlobalRefLabel,
+	getBooksCatalog,
+	getSources,
+	resolveGlobalRef,
+} from "@/lib/lixue/data";
+
+const sources = getSources();
+const bookMap = new Map(getBooksCatalog().map((b) => [b.slug, b]));
+const topThinkers = sources.thinkers.slice(0, 18);
+---
+
+<LixueLayout
+	title="原典与思想谱系"
+	description={`立学体系所对读的 ${sources.works.length} 部外部原典与 ${sources.internalCrossCitations.length} 条卷间互引总汇。`}
+	breadcrumbs={[{ label: "原典与思想谱系" }]}
+	showSidebar={false}
+	pagefindTitle="立学 · 原典题录与思想家对话谱系"
+>
+	<div class="lx-page-card">
+	<div class="lx-wide-col">
+		<header style="margin-bottom: 1.4rem;">
+			<h1 class="lx-page-title">原典与思想谱系</h1>
+			<p class="lx-page-lead" style="max-width:50rem; margin-bottom:0.85rem;">
+				本体系正面立论以黑格尔、马克思、拉康及齐泽克诸脉为主要对话对象，同时对读汉语古典与现代文献及当代经验研究；凡采借、批评或划界处均在正文逐条标明原典。
+			</p>
+
+			<div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.85rem;">
+				<button type="button" class="lx-chip is-concept lx-thinker-btn" data-author="">
+					全部（{sources.works.length}）
+				</button>
+				{topThinkers.map((t) => (
+					<button
+						type="button"
+						class="lx-chip lx-thinker-btn"
+						data-author={t.author}
+					>
+						{t.author}
+						<span style="opacity:0.65; font-size:0.7rem;">{t.citationCount}</span>
+					</button>
+				))}
+			</div>
+
+			<div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+				<input
+					id="lx-source-filter"
+					type="search"
+					placeholder="按作者、书名或注记筛选原典…"
+					style="width:min(100%, 24rem); padding:0.46rem 0.78rem; border-radius:0.55rem; border:1px solid var(--lx-border-strong); background:var(--lx-surface-subtle); color:var(--lx-ink); font-size:0.86rem;"
+				/>
+				<span id="lx-source-count" style="font-size:0.8rem; color:var(--lx-ink-faint);">
+					显示 {sources.works.length} 部外部原典
+				</span>
+				<a href="/lixue/doc/topic-roots-sources/" class="lx-mini-btn">
+					《根本哲学 · 原典与取法》→
+				</a>
+			</div>
+		</header>
+
+		<!-- External Primary Works List -->
+		<section id="lx-works-list" style="display:flex; flex-direction:column; gap:0.7rem; margin-bottom:2.5rem;">
+			{sources.works.map((w) => {
+				const distinctBooks = new Set(w.citations.map((c) => c.bookSlug)).size;
+				return (
+				<article
+					class="lx-card lx-work-card"
+					data-author={w.author}
+					data-search={`${w.author} ${w.work} ${w.citations.map((c) => `${c.bookTitle} ${c.note}`).join(" ")}`.toLowerCase()}
+				>
+					<div style="display:flex; align-items:baseline; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
+						<div style="display:flex; align-items:baseline; gap:0.45rem; flex-wrap:wrap;">
+							<span class="lx-chip is-concept">{w.author}</span>
+							<strong style="font-family:var(--lx-font-serif); font-size:1.02rem;">
+								{w.work}
+							</strong>
+						</div>
+						<span style="font-size:0.76rem; color:var(--lx-ink-faint);">
+							见于 {distinctBooks} 卷 · {w.citations.length} 处
+						</span>
+					</div>
+
+					<div style="display:flex; flex-direction:column; gap:0.4rem; margin-top:0.4rem;">
+						{w.citations.map((cit) => (
+							<div style="font-size:0.83rem; padding-top:0.35rem; border-top:1px dashed var(--lx-border);">
+								<div style="display:flex; align-items:baseline; gap:0.4rem; flex-wrap:wrap;">
+									<a
+										href={`/lixue/t/${cit.bookSlug}/`}
+										style="font-weight:600; color:var(--lx-accent);"
+									>
+										{cit.bookCode} · {cit.bookTitle}
+									</a>
+									<span class="lx-src" style="cursor:default;">[{cit.key}]</span>
+									{cit.url && (
+										<a
+											href={cit.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											style="font-size:0.75rem; color:var(--lx-method);"
+										>
+											外部出处 ↗
+										</a>
+									)}
+								</div>
+								{cit.note && (
+									<div style="color:var(--lx-ink-muted); margin-top:0.15rem;">
+										{cit.note}
+									</div>
+								)}
+								{cit.places.length > 0 && (
+									<div style="display:flex; flex-wrap:wrap; gap:0.25rem; margin-top:0.28rem;">
+										{cit.places.map((gid) => {
+											const m = resolveGlobalRef(gid);
+											return m ? (
+												<a href={m.href} class="lx-chip" data-node={gid}>
+													{formatGlobalRefLabel(gid)} {m.title}
+												</a>
+											) : null;
+										})}
+									</div>
+								)}
+							</div>
+						))}
+					</div>
+				</article>
+				);
+			})}
+		</section>
+
+		<!-- Internal Cross-Book Citations -->
+		{sources.internalCrossCitations.length > 0 && (
+			<section class="lx-card">
+				<h2 style="font-family:var(--lx-font-serif); font-size:1.15rem; margin:0 0 0.7rem;">
+					本系卷间显式互引（{sources.internalCrossCitations.length} 条）
+				</h2>
+				<div style="display:flex; flex-direction:column; gap:0.45rem; font-size:0.85rem;">
+					{sources.internalCrossCitations.map((ic) => {
+						const srcBook = bookMap.get(ic.from);
+						const tgtBook = bookMap.get(ic.to);
+						return (
+							<div style="display:flex; align-items:baseline; gap:0.45rem; flex-wrap:wrap; padding-bottom:0.4rem; border-bottom:1px solid var(--lx-border);">
+								<a href={`/lixue/t/${ic.from}/`} style="font-weight:600; color:var(--lx-accent);">
+									{srcBook?.code} {srcBook?.title}
+								</a>
+								<span style="color:var(--lx-ink-faint);">引用 →</span>
+								<a href={`/lixue/t/${ic.to}/`} style="font-weight:600; color:var(--lx-concept);">
+									{tgtBook?.code} {tgtBook?.title}
+								</a>
+								<span style="color:var(--lx-ink-muted);">：{ic.note}</span>
+							</div>
+						);
+					})}
+				</div>
+			</section>
+		)}
+	</div>
+	</div>
+
+	<script is:inline>
+		(function () {
+			var input = document.getElementById("lx-source-filter");
+			var countEl = document.getElementById("lx-source-count");
+			var cards = document.querySelectorAll(".lx-work-card");
+			var btns = document.querySelectorAll(".lx-thinker-btn");
+			var activeAuthor = "";
+
+			function applyFilter() {
+				var q = input ? input.value.trim().toLowerCase() : "";
+				var shown = 0;
+				cards.forEach(function (el) {
+					var a = el.getAttribute("data-author") || "";
+					var s = el.getAttribute("data-search") || "";
+					var okAuthor = !activeAuthor || a === activeAuthor;
+					var okQ = !q || s.includes(q);
+					el.style.display = okAuthor && okQ ? "block" : "none";
+					if (okAuthor && okQ) shown++;
+				});
+				if (countEl) {
+					countEl.textContent = "显示 " + shown + " 部外部原典";
+				}
+			}
+
+			btns.forEach(function (btn) {
+				btn.addEventListener("click", function () {
+					activeAuthor = btn.getAttribute("data-author") || "";
+					btns.forEach(function (b) {
+						b.classList.toggle("is-concept", b === btn);
+					});
+					applyFilter();
+				});
+			});
+
+			if (input) {
+				input.addEventListener("input", applyFilter);
+				var params = new URLSearchParams(window.location.search);
+				var initQ = params.get("q");
+				if (initQ) {
+					input.value = initQ;
+					applyFilter();
+				}
+			}
+		})();
+	</script>
+</LixueLayout>

@@ -9,6 +9,11 @@ tags: [白色相簿2, 日本文学, 川端康成, 村上春树, 岛尾敏雄, �
 category: '文艺作品评论'
 draft: false
 lang: zh_CN
+lixue:
+  role: '文艺细读与具体世界'
+  nodes: ['div-world', 'div-subject']
+  concepts: ['欲望', '享乐', '升华']
+  refs: ['价:6.13']
 ---
 
 > 本文涉及《白色相簿2》浮气线、冬马 True 后日谈及《不倶戴天の君へ》，并讨论《雪国》《国境以南，太阳以西》《死之棘》的主要情节。日文短引由本文译出。封面为原创概念画。[^sources]

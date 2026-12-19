@@ -54,6 +54,11 @@ export const navBarConfig: NavBarConfig = {
 			name: "标签",
 			url: "/tags/",
 		},
+		{
+			name: "立学",
+			url: "/lixue/",
+			noSwup: true,
+		},
 		LinkPreset.About,
 		{
 			name: "GitHub",

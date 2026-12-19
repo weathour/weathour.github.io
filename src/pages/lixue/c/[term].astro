@@ -1,0 +1,145 @@
+---
+import LixueRelatedPosts from "@/components/lixue/LixueRelatedPosts.astro";
+import LixueLayout from "@/layouts/LixueLayout.astro";
+import { getConcepts, getTopology } from "@/lib/lixue/data";
+import { getBlogPostsForConcept } from "@/lib/lixue/post-links";
+import type { ConceptEntry } from "@/lib/lixue/types";
+
+export function getStaticPaths() {
+	const concepts = getConcepts();
+	return concepts.all.map((entry) => ({
+		params: { term: entry.term },
+		props: { entry },
+	}));
+}
+
+interface Props {
+	entry: ConceptEntry;
+}
+
+const { entry } = Astro.props;
+const topo = getTopology();
+const linkedPosts = await getBlogPostsForConcept(entry.term);
+
+const relatedDivisions = topo.reservedDivisions.filter((d) =>
+	d.bridgeConcepts.includes(entry.term),
+);
+---
+
+<LixueLayout
+	title={`概念：${entry.term}`}
+	description={`「${entry.term}」在立学体系 ${entry.bookCount} 卷中的定义与展开脉络。`}
+	breadcrumbs={[
+		{ label: "概念谱系", href: "/lixue/c/" },
+		{ label: entry.term },
+	]}
+	pagefindTitle={`概念谱系：${entry.term}（跨 ${entry.bookCount} 卷）`}
+>
+	<div class="lx-page-card">
+	<div class="lx-reading-col">
+		<header style="margin-bottom: 1.65rem;">
+			<div class="lx-page-kicker">
+				<span>{entry.isShared ? "跨卷互通概念" : "专卷术语"}</span>
+				<span>· 贯穿 {entry.bookCount} 卷 / 共 {entry.occurrenceCount} 处登记</span>
+			</div>
+			<h1 class="lx-page-title">「{entry.term}」</h1>
+			<div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.65rem;">
+				<a href="/lixue/c/" class="lx-mini-btn">← 返回全部概念</a>
+				{entry.isShared && (
+					<a
+						href={`/lixue/?concept=${encodeURIComponent(entry.term)}`}
+						class="lx-mini-btn"
+						style="color:var(--lx-concept); border-color:var(--lx-concept-border);"
+					>
+						在体系全图中点亮本概念 →
+					</a>
+				)}
+			</div>
+		</header>
+
+		<!-- Progression Across Volumes (from Fundamental Philosophy -> Developed Disciplines) -->
+		<section style="display:flex; flex-direction:column; gap:1rem;">
+			{entry.books.map((b, idx) => (
+				<article class="lx-card" style="border-left:3.5px solid var(--lx-concept);">
+					<div style="display:flex; align-items:baseline; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+						<div style="display:flex; align-items:baseline; gap:0.45rem; flex-wrap:wrap;">
+							<span class="lx-result-id">
+								{idx + 1}. {b.bookCode} {b.bookRoman}
+							</span>
+							<a
+								href={`/lixue/t/${b.bookSlug}/`}
+								style="font-family:var(--lx-font-serif); font-weight:700; font-size:1.05rem; color:var(--lx-ink);"
+							>
+								{b.bookTitle}
+							</a>
+							<span style="font-size:0.76rem; color:var(--lx-ink-faint);">
+								{b.series} · L{b.layer}
+							</span>
+						</div>
+						<div style="display:flex; gap:0.35rem;">
+							<button
+								type="button"
+								class="lx-mini-btn"
+								data-compare-href={b.href}
+								data-compare-title={`${b.bookCode} · ${b.primaryTitle}`}
+							>
+								右侧并置 ⇄
+							</button>
+							<a href={b.href} class="lx-mini-btn">
+								跳至原条 →
+							</a>
+						</div>
+					</div>
+
+					<div style="font-family:var(--lx-font-serif); font-weight:700; font-size:0.98rem; color:var(--lx-accent); margin-bottom:0.35rem;">
+						{b.primaryKind !== "正文" ? `${b.primaryId.replace(":", " ")} · ` : ""}
+						{b.primaryTitle}
+					</div>
+					<p style="margin:0; font-family:var(--lx-font-serif); font-size:0.96rem; line-height:1.8; color:var(--lx-ink);">
+						{b.primaryPlain}
+					</p>
+
+					{b.occurrences.length > 1 && (
+						<div style="margin-top:0.65rem; padding-top:0.5rem; border-top:1px dashed var(--lx-border); display:flex; flex-wrap:wrap; gap:0.3rem; align-items:center;">
+							<span style="font-size:0.74rem; color:var(--lx-ink-faint);">本卷其余出现处：</span>
+							{b.occurrences.map((occ) => {
+								const rid = occ.globalId.includes(":") ? occ.globalId.split(":")[1] : "";
+								const occHref =
+									occ.kind !== "正文" && rid
+										? `/lixue/t/${b.bookSlug}/${String(occ.chapter).padStart(2, "0")}/#r${rid}`
+										: `/lixue/t/${b.bookSlug}/${String(occ.chapter).padStart(2, "0")}/`;
+								return (
+									<a
+										href={occHref}
+										class="lx-chip"
+										data-node={occ.kind !== "正文" ? occ.globalId : undefined}
+									>
+										第 {occ.chapter} 章 · {occ.title}
+									</a>
+								);
+							})}
+						</div>
+					)}
+				</article>
+			))}
+		</section>
+
+		{relatedDivisions.length > 0 && (
+			<section class="lx-card" style="margin-top: 1.5rem; border-style:dashed;">
+				<div style="font-size:0.8rem; font-weight:700; color:var(--lx-reserved); margin-bottom:0.45rem;">
+					通向往后留位学部
+				</div>
+				<div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+					{relatedDivisions.map((d) => (
+						<a href={`/lixue/div/${d.id}/`} class="lx-chip">
+							留位 · {d.title} →
+						</a>
+					))}
+				</div>
+			</section>
+		)}
+
+		<LixueRelatedPosts posts={linkedPosts} heading="博客中触及此概念的文章" />
+	</div>
+	</div>
+</LixueLayout>

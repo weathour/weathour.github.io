@@ -9,6 +9,11 @@ tags: [白色相簿2, 日本文学, 鲁迅, 拉康, 齐泽克, 共同世界, 实
 category: '文艺作品评论'
 draft: false
 lang: zh_CN
+lixue:
+  role: '文艺细读与具体世界'
+  nodes: ['div-world', 'roots-6']
+  concepts: ['共同自由', '实践', '承认']
+  refs: ['价:2.3', '价:5.4']
 ---
 
 > **剧透说明**：本文涉及《白色相簿2》Coda 雪菜 True 的结局，以及《死之棘》的暴力与住院情节。游戏短引据日文脚本译写。封面为原创概念画。[^source]

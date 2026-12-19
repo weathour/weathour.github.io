@@ -1,0 +1,46 @@
+---
+import type { LinkedBlogPost } from "@/lib/lixue/post-links";
+
+interface Props {
+	posts: LinkedBlogPost[];
+	heading?: string;
+}
+
+const { posts, heading = "博客中的具体展开与作品" } = Astro.props;
+
+function formatDate(d: Date): string {
+	return d.toISOString().slice(0, 10);
+}
+---
+
+{posts.length > 0 && (
+	<section style="margin-top: 2rem;">
+		<h2 style="font-family:var(--lx-font-serif); font-size:1.18rem; margin:0 0 0.75rem; padding-bottom:0.35rem; border-bottom:1px dashed var(--lx-border);">
+			{heading}
+		</h2>
+		<div style="display:flex; flex-direction:column; gap:0.55rem;">
+			{posts.map((p) => (
+				<a
+					href={p.href}
+					data-no-swup
+					class="lx-card lx-card-interactive"
+					style="display:block; padding:0.78rem 1rem;"
+				>
+					<div style="display:flex; align-items:baseline; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+						<strong style="font-family:var(--lx-font-serif); font-size:0.98rem; color:var(--lx-ink);">
+							{p.title}
+						</strong>
+						<span style="font-size:0.74rem; color:var(--lx-ink-faint); white-space:nowrap;">
+							{p.role ? `${p.role} · ` : ""}{formatDate(p.published)}
+						</span>
+					</div>
+					{p.description && (
+						<p style="margin:0.28rem 0 0; font-size:0.82rem; color:var(--lx-ink-muted); line-height:1.55;">
+							{p.description}
+						</p>
+					)}
+				</a>
+			))}
+		</div>
+	</section>
+)}

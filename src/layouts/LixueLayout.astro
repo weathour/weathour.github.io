@@ -1,0 +1,278 @@
+---
+import "@fontsource/roboto/400.css";
+import "@fontsource/roboto/500.css";
+import "@fontsource/roboto/700.css";
+import "katex/dist/katex.css";
+import "@/styles/variables.styl";
+import "@/styles/main.css";
+import "@/styles/transition.css";
+import "@/styles/lixue.css";
+
+import ConfigCarrier from "@components/ConfigCarrier.astro";
+import Footer from "@components/Footer.astro";
+import Navbar from "@components/Navbar.astro";
+import LixueSidebar from "@/components/lixue/LixueSidebar.astro";
+import LixueWorkspaceTools from "@/components/lixue/LixueWorkspaceTools.svelte";
+import { profileConfig, siteConfig } from "@/config";
+import {
+	AUTO_MODE,
+	DARK_MODE,
+	DEFAULT_THEME,
+	LIGHT_MODE,
+	PAGE_WIDTH,
+} from "@/constants/constants";
+import { defaultFavicons } from "@/constants/icon";
+
+interface BreadcrumbItem {
+	label: string;
+	href?: string;
+}
+
+interface Props {
+	title: string;
+	description?: string;
+	breadcrumbs?: BreadcrumbItem[];
+	showSidebar?: boolean;
+	pagefindTitle?: string;
+	indexable?: boolean;
+}
+
+const {
+	title,
+	description = "立学：世界、人的形成与自由 —— 从哲学根基展开的树网体系。",
+	breadcrumbs = [],
+	showSidebar = true,
+	pagefindTitle,
+	indexable = true,
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+const configHue = siteConfig.themeColor.hue;
+const fullTitle =
+	title === "立学"
+		? `立学 - ${siteConfig.title}`
+		: `${title} · 立学 - ${siteConfig.title}`;
+const favicons =
+	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN" class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+		<meta name="author" content={profileConfig.name} />
+		<meta property="og:site_name" content={siteConfig.title} />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="website" />
+		{favicons.map((favicon) => (
+			<link rel="icon" href={favicon.src} sizes={favicon.sizes} />
+		))}
+
+		<!-- Hydrate Fuwari theme & hue before first paint -->
+		<script is:inline define:vars={{ DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, configHue }}>
+			(function () {
+				var theme = localStorage.getItem("theme") || DEFAULT_THEME;
+				switch (theme) {
+					case LIGHT_MODE:
+						document.documentElement.classList.remove("dark");
+						break;
+					case DARK_MODE:
+						document.documentElement.classList.add("dark");
+						break;
+					case AUTO_MODE:
+						if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+							document.documentElement.classList.add("dark");
+						} else {
+							document.documentElement.classList.remove("dark");
+						}
+				}
+				var hue = localStorage.getItem("hue") || configHue;
+				document.documentElement.style.setProperty("--hue", hue);
+			})();
+		</script>
+		<style define:vars={{ configHue, "page-width": `${PAGE_WIDTH}rem` }}></style>
+	</head>
+	<body class="min-h-screen transition lx-body" data-no-swup>
+		<ConfigCarrier />
+
+		<!-- Exact Native Fuwari Blog Navbar -->
+		<div class="z-50 relative max-w-[var(--page-width)] px-0 md:px-4 mx-auto">
+			<div class="sticky top-0">
+				<Navbar locale="zh_CN" pathname={pathname} />
+			</div>
+		</div>
+
+		<!-- Unified Blog-Width Container -->
+		<div class="lx-container">
+			<!-- Quiet Integrated Sub-Bar inside Blog Rhythm -->
+			<div class="lx-subbar card-base onload-animation" style="animation-delay: 50ms;">
+				<div class="lx-subbar-left">
+					{showSidebar && (
+						<button
+							type="button"
+							id="lx-mobile-menu-toggle"
+							class="lx-pill-btn lx-mobile-only"
+							aria-label="展开体系目录"
+							aria-expanded="false"
+						>
+							目录
+						</button>
+					)}
+					<nav class="lx-subnav" aria-label="立学视图">
+						<a
+							href="/lixue/"
+							class:list={[
+								"lx-subnav-link",
+								{ "is-active": pathname === "/lixue/" || pathname === "/lixue" },
+							]}
+						>
+							体系全图
+						</a>
+						<a
+							href="/lixue/c/"
+							class:list={[
+								"lx-subnav-link",
+								{ "is-active": pathname.startsWith("/lixue/c/") },
+							]}
+						>
+							概念谱系
+						</a>
+						<a
+							href="/lixue/compare/"
+							class:list={[
+								"lx-subnav-link",
+								{ "is-active": pathname.startsWith("/lixue/compare/") },
+							]}
+						>
+							对读改判
+						</a>
+						<a
+							href="/lixue/sources/"
+							class:list={[
+								"lx-subnav-link",
+								{ "is-active": pathname.startsWith("/lixue/sources/") },
+							]}
+						>
+							原典
+						</a>
+						<a
+							href="/lixue/doc/plan/"
+							class:list={[
+								"lx-subnav-link",
+								{ "is-active": pathname.startsWith("/lixue/doc/") },
+							]}
+						>
+							纲领合论
+						</a>
+					</nav>
+					{breadcrumbs.length > 0 && (
+						<div class="lx-crumb-inline" aria-label="当前位置">
+							{breadcrumbs.map((b) => (
+								<>
+									<span class="lx-crumb-sep">/</span>
+									{b.href ? (
+										<a href={b.href}>{b.label}</a>
+									) : (
+										<span class="lx-crumb-cur">{b.label}</span>
+									)}
+								</>
+							))}
+						</div>
+					)}
+				</div>
+				<button
+					type="button"
+					id="lx-search-trigger"
+					class="lx-pill-btn"
+					aria-label="检索立学条号与概念"
+				>
+					<span>查条 · 概念</span>
+					<kbd class="lx-kbd">⌘K</kbd>
+				</button>
+			</div>
+
+			<!-- Main Grid: Optional Fuwari-Style Sidebar + Content Card -->
+			<div class:list={["lx-grid", { "has-sidebar": showSidebar }]}>
+				{showSidebar && (
+					<>
+						<div id="lx-sidebar-backdrop" class="lx-sidebar-backdrop"></div>
+						<LixueSidebar currentPath={pathname} />
+					</>
+				)}
+
+				<main class="lx-main-slot onload-animation" style="animation-delay: 110ms;">
+					{indexable ? (
+						<div
+							data-pagefind-body
+							data-pagefind-filter="section:立学"
+							data-pagefind-meta={`title:${pagefindTitle ?? title}`}
+							data-lixue-article
+						>
+							<slot />
+						</div>
+					) : (
+						<div data-lixue-article>
+							<slot />
+						</div>
+					)}
+				</main>
+			</div>
+
+			<div class="footer onload-animation">
+				<Footer locale="zh_CN" />
+			</div>
+		</div>
+
+		<LixueWorkspaceTools client:load />
+
+		<!-- Fuwari Navbar panel outside-click closing + Lixue drawer/search triggers -->
+		<script is:inline>
+			(function () {
+				function closeOutside(panelId, ignoreIds) {
+					document.addEventListener("click", function (ev) {
+						var panel = document.getElementById(panelId);
+						if (!panel || !(ev.target instanceof Node)) return;
+						for (var i = 0; i < ignoreIds.length; i++) {
+							var ig = document.getElementById(ignoreIds[i]);
+							if (ig && (ig === ev.target || ig.contains(ev.target))) return;
+						}
+						panel.classList.add("float-panel-closed");
+					});
+				}
+				closeOutside("display-setting", ["display-setting", "display-settings-switch"]);
+				closeOutside("nav-menu-panel", ["nav-menu-panel", "nav-menu-switch"]);
+				closeOutside("search-panel", ["search-panel", "search-bar", "search-switch"]);
+
+				var menuBtn = document.getElementById("lx-mobile-menu-toggle");
+				var sidebar = document.getElementById("lx-sidebar");
+				var backdrop = document.getElementById("lx-sidebar-backdrop");
+				function setSidebar(open) {
+					if (!sidebar || !backdrop || !menuBtn) return;
+					sidebar.classList.toggle("is-open", open);
+					backdrop.classList.toggle("is-open", open);
+					menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+				}
+				if (menuBtn) {
+					menuBtn.addEventListener("click", function () {
+						setSidebar(!sidebar.classList.contains("is-open"));
+					});
+				}
+				if (backdrop) {
+					backdrop.addEventListener("click", function () {
+						setSidebar(false);
+					});
+				}
+				var searchBtn = document.getElementById("lx-search-trigger");
+				if (searchBtn) {
+					searchBtn.addEventListener("click", function () {
+						window.dispatchEvent(new CustomEvent("lixue:open-search"));
+					});
+				}
+			})();
+		</script>
+	</body>
+</html>

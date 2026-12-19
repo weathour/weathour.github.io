@@ -1,0 +1,284 @@
+---
+import LixueLayout from "@/layouts/LixueLayout.astro";
+import {
+	formatGlobalRefLabel,
+	getComparisons,
+	getTopology,
+	resolveGlobalRef,
+} from "@/lib/lixue/data";
+
+const comp = getComparisons();
+const topo = getTopology();
+
+// Group 六书对读 30 问 by group heading
+const sixGroups: Array<{
+	group: string;
+	items: typeof comp.sixBookQuestions;
+}> = [];
+for (const q of comp.sixBookQuestions) {
+	const last = sixGroups[sixGroups.length - 1];
+	if (last && last.group === q.group) {
+		last.items.push(q);
+	} else {
+		sixGroups.push({ group: q.group, items: [q] });
+	}
+}
+---
+
+<LixueLayout
+	title="对读与改判"
+	description="立学体系《互证与改判》12 组（含可搬构造与破壁条件）、《六书对读》30 问、《五部合读》32 题与八组专学起点。"
+	breadcrumbs={[{ label: "对读与改判" }]}
+	showSidebar={false}
+	pagefindTitle="立学 · 六书对读 30 问与互证改判 12 组"
+>
+	<div class="lx-page-card">
+	<div class="lx-wide-col">
+		<header style="margin-bottom: 1.5rem;">
+			<h1 class="lx-page-title">对读、互证与改判</h1>
+			<p class="lx-page-lead" style="max-width:50rem; margin-bottom:0.85rem;">
+				各卷之间既相互贯通，又各自守住独立的论证根据。任意条号均可悬停预览，点击可在右侧并置对照原文。
+			</p>
+			<div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+				<a href="#correspondences" class="lx-chip is-revise">互证与破壁 12 组</a>
+				<a href="#sixbook" class="lx-chip">六书对读 30 问</a>
+				<a href="#joint32" class="lx-chip is-concept">五部合读 32 题</a>
+				<a href="#eightfields" class="lx-chip">八组专学起点</a>
+			</div>
+		</header>
+
+		<!-- 1. Twelve Correspondences (Transferable + Breaking Condition MANDATORY) -->
+		<section id="correspondences" style="margin-bottom: 2.8rem; scroll-margin-top:4.5rem;">
+			<div style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; padding-bottom:0.38rem; border-bottom:1px solid var(--lx-border);">
+				<h2 style="font-family:var(--lx-font-serif); font-size:1.32rem; margin:0;">
+					一　互证与改判十二组（可搬构造 vs 破壁条件）
+				</h2>
+				<a href="/lixue/doc/topic-roots-interplay/" class="lx-mini-btn">阅读完整原文 →</a>
+			</div>
+			<p style="font-size:0.86rem; color:var(--lx-ink-muted); margin:0 0 1rem;">
+				每组对应关系严格并列「哪些构造可以跨领域移用」与「在哪一条件下类比立刻破裂」，防止把结构相通混同为实质等同。
+			</p>
+			<div style="display:flex; flex-direction:column; gap:0.85rem;">
+				{comp.twelveCorrespondences.map((pair) => (
+					<article class="lx-card">
+						<div style="display:flex; align-items:baseline; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.6rem;">
+							<div style="display:flex; align-items:baseline; gap:0.5rem; flex-wrap:wrap;">
+								<span class="lx-result-id">{String(pair.number).padStart(2, "0")}</span>
+								<h3 style="font-family:var(--lx-font-serif); font-size:1.08rem; margin:0;">
+									{pair.title}
+								</h3>
+							</div>
+							<div style="display:flex; flex-wrap:wrap; gap:0.3rem;">
+								{pair.refs.map((r) => {
+									const m = resolveGlobalRef(r.globalId);
+									return m ? (
+										<button
+											type="button"
+											class="lx-chip"
+											data-node={r.globalId}
+											data-compare-href={m.href}
+											data-compare-title={`${formatGlobalRefLabel(r.globalId)} · ${m.title}`}
+											title="悬停预览，点击在右侧并置打开"
+										>
+											{formatGlobalRefLabel(r.globalId)} ⇄
+										</button>
+									) : null;
+								})}
+							</div>
+						</div>
+						<div class="lx-grid-2">
+							<div style="padding:0.7rem 0.85rem; border-radius:0.42rem; background:var(--lx-concept-soft); border:1px solid var(--lx-concept-border);">
+								<div style="font-size:0.74rem; font-weight:700; color:var(--lx-concept); margin-bottom:0.25rem;">
+									可搬的构造（相通处）
+								</div>
+								<div style="font-family:var(--lx-font-serif); font-size:0.93rem; line-height:1.7;">
+									{pair.transferable}
+								</div>
+							</div>
+							<div style="padding:0.7rem 0.85rem; border-radius:0.42rem; background:var(--lx-revise-soft); border:1px solid var(--lx-revise-border);">
+								<div style="font-size:0.74rem; font-weight:700; color:var(--lx-revise); margin-bottom:0.25rem;">
+									拆开它们的条件（破壁边界）
+								</div>
+								<div style="font-family:var(--lx-font-serif); font-size:0.93rem; line-height:1.7;">
+									{pair.breakingCondition}
+								</div>
+							</div>
+						</div>
+					</article>
+				))}
+			</div>
+		</section>
+
+		<!-- 2. Six-Book Comparison 30 Questions -->
+		<section id="sixbook" style="margin-bottom: 2.8rem; scroll-margin-top:4.5rem;">
+			<div style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; padding-bottom:0.38rem; border-bottom:1px solid var(--lx-border);">
+				<h2 style="font-family:var(--lx-font-serif); font-size:1.32rem; margin:0;">
+					二　《统论 Ⅰ》与《五支柱 Ⅱ–Ⅵ》六书对读三十问
+				</h2>
+				<a href="/lixue/doc/topic-roots-review-1/" class="lx-mini-btn">统论成书回审 →</a>
+			</div>
+			<div style="display:flex; flex-direction:column; gap:1.2rem;">
+				{sixGroups.map((grp) => (
+					<div>
+						<h3 style="font-family:var(--lx-font-serif); font-size:1.05rem; color:var(--lx-accent); margin:0 0 0.65rem;">
+							{grp.group}
+						</h3>
+						<div class="lx-grid-2">
+							{grp.items.map((item) => (
+								<article class="lx-card" style="display:flex; flex-direction:column; gap:0.5rem;">
+									<div style="display:flex; align-items:baseline; gap:0.45rem;">
+										<span class="lx-result-id">问 {item.number}</span>
+										<strong style="font-family:var(--lx-font-serif); font-size:1rem;">
+											{item.title}
+										</strong>
+									</div>
+									<p style="margin:0; font-family:var(--lx-font-serif); font-size:0.9rem; color:var(--lx-ink-muted); line-height:1.72;">
+										{item.summary}
+									</p>
+									<div style="display:flex; flex-direction:column; gap:0.35rem; margin-top:auto; padding-top:0.45rem; border-top:1px dashed var(--lx-border); font-size:0.78rem;">
+										<div style="display:flex; flex-wrap:wrap; gap:0.25rem; align-items:center;">
+											<span style="color:var(--lx-ink-faint); font-weight:600;">统论 Ⅰ：</span>
+											{item.leftRefs.map((r) => {
+												const m = resolveGlobalRef(r.globalId);
+												return m ? (
+													<button
+														type="button"
+														class="lx-chip"
+														data-node={r.globalId}
+														data-compare-href={m.href}
+														data-compare-title={`${formatGlobalRefLabel(r.globalId)} · ${m.title}`}
+													>
+														{formatGlobalRefLabel(r.globalId)}
+													</button>
+												) : null;
+											})}
+										</div>
+										<div style="display:flex; flex-wrap:wrap; gap:0.25rem; align-items:center;">
+											<span style="color:var(--lx-ink-faint); font-weight:600;">五支柱：</span>
+											{item.rightRefs.map((r) => {
+												const m = resolveGlobalRef(r.globalId);
+												return m ? (
+													<button
+														type="button"
+														class="lx-chip is-concept"
+														data-node={r.globalId}
+														data-compare-href={m.href}
+														data-compare-title={`${formatGlobalRefLabel(r.globalId)} · ${m.title}`}
+													>
+														{formatGlobalRefLabel(r.globalId)}
+													</button>
+												) : null;
+											})}
+										</div>
+									</div>
+								</article>
+							))}
+						</div>
+					</div>
+				))}
+			</div>
+		</section>
+
+		<!-- 3. Thirty-Two Joint Questions (Ⅱ-Ⅵ 合读问题) -->
+		<section id="joint32" style="margin-bottom: 2.8rem; scroll-margin-top:4.5rem;">
+			<div style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; padding-bottom:0.38rem; border-bottom:1px solid var(--lx-border);">
+				<h2 style="font-family:var(--lx-font-serif); font-size:1.32rem; margin:0;">
+					三　根本哲学五部合读三十二题
+				</h2>
+				<a href="/lixue/doc/topic-roots-review-5/" class="lx-mini-btn">五部成书回审 →</a>
+			</div>
+			<div class="lx-grid-2">
+				{comp.thirtyTwoJoint.map((q) => (
+					<article class="lx-card" style="display:flex; flex-direction:column; gap:0.45rem;">
+						<div style="display:flex; align-items:baseline; gap:0.45rem;">
+							<span class="lx-result-id">{String(q.number).padStart(2, "0")}</span>
+							<strong style="font-family:var(--lx-font-serif); font-size:0.98rem;">{q.title}</strong>
+						</div>
+						<p style="margin:0; font-family:var(--lx-font-serif); font-size:0.88rem; color:var(--lx-ink-muted); line-height:1.7;">
+							{q.summary}
+						</p>
+						<div style="display:flex; flex-wrap:wrap; gap:0.25rem; margin-top:auto; padding-top:0.4rem;">
+							{q.refs.map((r) => {
+								const m = resolveGlobalRef(r.globalId);
+								return m ? (
+									<button
+										type="button"
+										class="lx-chip"
+										data-node={r.globalId}
+										data-compare-href={m.href}
+										data-compare-title={`${formatGlobalRefLabel(r.globalId)} · ${m.title}`}
+									>
+										{formatGlobalRefLabel(r.globalId)}
+									</button>
+								) : null;
+							})}
+						</div>
+					</article>
+				))}
+			</div>
+		</section>
+
+		<!-- 4. Eight Specialized Fields + Built Division Extensions -->
+		<section id="eightfields" style="scroll-margin-top:4.5rem;">
+			<h2 style="font-family:var(--lx-font-serif); font-size:1.32rem; margin:0 0 0.85rem; padding-bottom:0.38rem; border-bottom:1px solid var(--lx-border);">
+				四　从根本哲学通向诸学的八组专学基础
+			</h2>
+			<div class="lx-table-wrap" style="margin-bottom:1.4rem;">
+				<table>
+					<thead>
+						<tr>
+							<th>专学方向</th>
+							<th>根本哲学已确立之根据</th>
+							<th>须由专学另行补足的开放问题</th>
+						</tr>
+					</thead>
+					<tbody>
+						{comp.eightFields.map((f) => (
+							<tr>
+								<td style="font-weight:700; white-space:nowrap;">{f.name}</td>
+								<td>
+									<div style="font-family:var(--lx-font-serif); margin-bottom:0.35rem;">{f.established}</div>
+									<div style="display:flex; flex-wrap:wrap; gap:0.25rem;">
+										{f.refs.map((r) => {
+											const m = resolveGlobalRef(r.globalId);
+											return m ? (
+												<a href={m.href} class="lx-chip" data-node={r.globalId}>
+													{formatGlobalRefLabel(r.globalId)}
+												</a>
+											) : null;
+										})}
+									</div>
+								</td>
+								<td style="color:var(--lx-ink-muted); font-family:var(--lx-font-serif);">{f.openProblem}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+
+			<div class="lx-grid-2">
+				{topo.builtDivisionExtensions.map((ext) => (
+					<div class="lx-card" style="border-style:dashed;">
+						<div class="lx-page-kicker" style="margin-bottom:0.25rem;">
+							已建学部的同系拓展方向
+						</div>
+						<h3 style="font-family:var(--lx-font-serif); font-size:1.06rem; margin:0 0 0.25rem;">
+							{ext.division}
+						</h3>
+						<div style="font-size:0.8rem; color:var(--lx-ink-faint); margin-bottom:0.65rem;">
+							已有书系：{ext.activeSeries}
+						</div>
+						<ul style="margin:0; padding-left:1.15rem; font-size:0.86rem; color:var(--lx-ink-muted); display:flex; flex-direction:column; gap:0.3rem;">
+							{ext.reservedDirections.map((rd) => (
+								<li>
+									<strong style="color:var(--lx-ink);">{rd.name}</strong>：{rd.question}
+								</li>
+							))}
+						</ul>
+					</div>
+				))}
+			</div>
+		</section>
+	</div>
+	</div>
+</LixueLayout>

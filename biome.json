@@ -11,6 +11,8 @@
 			"**",
 			"!**/src/**/*.css",
 			"!**/src/public/**/*",
+			"!**/public/lixue-data/**/*",
+			"!**/src/data/lixue/**/*",
 			"!**/dist/**/*",
 			"!**/node_modules/**/*"
 		]

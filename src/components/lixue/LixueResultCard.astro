@@ -1,0 +1,145 @@
+---
+import {
+	formatGlobalRefLabel,
+	getBacklinks,
+	resolveGlobalRef,
+} from "@/lib/lixue/data";
+import { renderLixueHtml } from "@/lib/lixue/render";
+import type { ResultBlock } from "@/lib/lixue/types";
+
+interface Props {
+	block: ResultBlock;
+	bookCode: string;
+	selfHref: string;
+}
+
+const { block, bookCode, selfHref } = Astro.props;
+const allBacklinks = getBacklinks();
+const backlinks = allBacklinks[block.globalId] ?? [];
+
+const bodyHtml = renderLixueHtml(block.html);
+const proofHtml = block.proofHtml ? renderLixueHtml(block.proofHtml) : "";
+
+const refChips = block.refs
+	.map((gid) => ({ gid, meta: resolveGlobalRef(gid) }))
+	.filter((x) => Boolean(x.meta));
+
+const relatedChips = block.related
+	.map((gid) => ({ gid, meta: resolveGlobalRef(gid) }))
+	.filter((x) => Boolean(x.meta));
+
+const hasLineage =
+	refChips.length > 0 ||
+	relatedChips.length > 0 ||
+	backlinks.length > 0 ||
+	block.terms.length > 0;
+
+const idDisplay =
+	bookCode === "合" || bookCode === "学"
+		? `${block.id} · ${block.kind}`
+		: `${bookCode} ${block.id} · ${block.kind}`;
+---
+
+<article
+	id={`r${block.id}`}
+	class="lx-result"
+	data-group={block.group}
+	data-global-id={block.globalId}
+>
+	<header class="lx-result-head">
+		<div class="lx-result-title-wrap">
+			<span class="lx-result-id">{idDisplay}</span>
+			<h3 class="lx-result-title" style="margin:0;">{block.title}</h3>
+		</div>
+		<div class="lx-result-actions">
+			<button
+				type="button"
+				class="lx-mini-btn"
+				data-compare-href={selfHref}
+				data-compare-title={`${idDisplay} · ${block.title}`}
+				title="右侧并置对照"
+			>
+				⇄
+			</button>
+			<a href={`#r${block.id}`} class="lx-mini-btn" title="定位本条">#</a>
+		</div>
+	</header>
+
+	<div class="lx-result-body" set:html={bodyHtml} />
+
+	{proofHtml && (
+		<details class="lx-proof" open>
+			<summary>论证</summary>
+			<div class="lx-proof-body" set:html={proofHtml} />
+		</details>
+	)}
+
+	{hasLineage && (
+		<footer class="lx-lineage" aria-label="本条脉络">
+			{refChips.length > 0 && (
+				<span class="lx-lineage-inline">
+					<span class="lx-lineage-label">所据</span>
+					{refChips.map(({ gid, meta }) => (
+						<a
+							href={meta!.href}
+							class="lx-lineage-link"
+							data-node={gid}
+							title={`${formatGlobalRefLabel(gid)} · ${meta!.title}`}
+						>
+							{formatGlobalRefLabel(gid)}
+						</a>
+					))}
+				</span>
+			)}
+
+			{relatedChips.length > 0 && (
+				<span class="lx-lineage-inline">
+					<span class="lx-lineage-label">参读</span>
+					{relatedChips.map(({ gid, meta }) => (
+						<a
+							href={meta!.href}
+							class="lx-lineage-link"
+							data-node={gid}
+							title={`${formatGlobalRefLabel(gid)} · ${meta!.title}`}
+						>
+							{formatGlobalRefLabel(gid)} {meta!.title}
+						</a>
+					))}
+				</span>
+			)}
+
+			{backlinks.length > 0 && (
+				<details style="display:inline-block;">
+					<summary class="lx-lineage-label" style="cursor:pointer; list-style:none;">
+						波及 {backlinks.length} 处 ▾
+					</summary>
+					<div style="display:flex; flex-wrap:wrap; gap:0.25rem 0.55rem; margin-top:0.35rem;">
+						{backlinks.map((bl) => (
+							<a
+								href={bl.href}
+								class="lx-lineage-link"
+								data-node={bl.from.startsWith("doc:") ? undefined : bl.from}
+							>
+								{bl.label}
+							</a>
+						))}
+					</div>
+				</details>
+			)}
+
+			{block.terms.length > 0 && (
+				<span class="lx-lineage-inline">
+					<span class="lx-lineage-label">概念</span>
+					{block.terms.map((term) => (
+						<a
+							href={`/lixue/c/${encodeURIComponent(term)}/`}
+							class="lx-lineage-link is-concept"
+						>
+							{term}
+						</a>
+					))}
+				</span>
+			)}
+		</footer>
+	)}
+</article>

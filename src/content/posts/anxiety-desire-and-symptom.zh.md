@@ -9,6 +9,11 @@ tags: ['哲学', '精神分析', '焦虑']
 category: '哲学'
 draft: false
 lang: zh_CN
+lixue:
+  role: '专题阐释'
+  nodes: ['roots-3', 'div-subject']
+  concepts: ['焦虑', '欲望', '症状', '享乐']
+  refs: ['主:3.1', '主:9.15', '主:10.21']
 ---
 
 *封面为 AI 辅助生成的原创概念图。*

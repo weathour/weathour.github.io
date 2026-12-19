@@ -1,0 +1,112 @@
+---
+import LixueLayout from "@/layouts/LixueLayout.astro";
+import { getConcepts } from "@/lib/lixue/data";
+
+const concepts = getConcepts();
+const singleTerms = concepts.all.filter((c) => !c.isShared);
+---
+
+<LixueLayout
+	title="跨卷概念谱系"
+	description={`立学体系 ${concepts.shared.length} 项跨卷互通概念与全部 ${concepts.all.length} 项术语索引。`}
+	breadcrumbs={[{ label: "概念谱系" }]}
+	showSidebar={false}
+	pagefindTitle="立学 · 跨卷概念谱系与全库术语"
+>
+	<div class="lx-page-card">
+	<div class="lx-wide-col">
+		<header style="margin-bottom: 1.4rem;">
+			<h1 class="lx-page-title">跨卷概念谱系</h1>
+			<p class="lx-page-lead" style="max-width:48rem; margin-bottom:0.9rem;">
+				同一个概念在根本哲学与下游诸学中承担不同层次的论证；点选概念可追踪其贯穿各卷的原条定义与脉络。
+			</p>
+			<div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+				<input
+					id="lx-concept-filter"
+					type="search"
+					placeholder="筛选概念（如 主体、剩余享乐、对象化、话语…）"
+					style="width:min(100%, 24rem); padding:0.46rem 0.78rem; border-radius:0.55rem; border:1px solid var(--lx-border-strong); background:var(--lx-surface-subtle); color:var(--lx-ink); font-size:0.86rem;"
+				/>
+				<span id="lx-concept-count" style="font-size:0.8rem; color:var(--lx-ink-faint);">
+					显示 {concepts.shared.length} 项跨卷概念
+				</span>
+			</div>
+		</header>
+
+		<section aria-label="132 项跨卷互通概念">
+			<h2 style="font-family:var(--lx-font-serif); font-size:1.22rem; margin:0 0 0.85rem; padding-bottom:0.35rem; border-bottom:1px solid var(--lx-border);">
+				跨卷互通概念（{concepts.shared.length} 项，按贯穿卷数排序）
+			</h2>
+			<div id="lx-shared-grid" class="lx-grid-3">
+				{concepts.shared.map((c) => (
+					<a
+						href={`/lixue/c/${encodeURIComponent(c.term)}/`}
+						class="lx-card lx-card-interactive lx-concept-card"
+						data-term={c.term.toLowerCase()}
+						data-search={`${c.term} ${c.books.map((b) => `${b.bookTitle} ${b.primaryTitle}`).join(" ")}`.toLowerCase()}
+						style="display:flex; flex-direction:column; gap:0.45rem;"
+					>
+						<div style="display:flex; align-items:baseline; justify-content:space-between; gap:0.5rem;">
+							<strong style="font-family:var(--lx-font-serif); font-size:1.08rem; color:var(--lx-concept);">
+								{c.term}
+							</strong>
+							<span class="lx-result-id">{c.bookCount} 卷 · {c.occurrenceCount} 处</span>
+						</div>
+						<div style="display:flex; flex-wrap:wrap; gap:0.28rem;">
+							{c.books.map((b) => (
+								<span class="lx-chip" style="font-size:0.72rem;">
+									{b.bookCode} {b.bookRoman}
+								</span>
+							))}
+						</div>
+						<div style="font-size:0.8rem; color:var(--lx-ink-muted); line-height:1.5;">
+							首出：{c.books[0].bookCode} · {c.books[0].primaryTitle}
+						</div>
+					</a>
+				))}
+			</div>
+		</section>
+
+		<section style="margin-top: 2.5rem;" aria-label="单卷专有术语">
+			<details class="lx-card">
+				<summary style="cursor:pointer; font-family:var(--lx-font-serif); font-weight:700; font-size:1.05rem; color:var(--lx-ink);">
+					全库单卷专有术语（其余 {singleTerms.length} 项）
+				</summary>
+				<div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.9rem;">
+					{singleTerms.map((c) => (
+						<a
+							href={`/lixue/c/${encodeURIComponent(c.term)}/`}
+							class="lx-chip lx-single-chip"
+							data-term={c.term.toLowerCase()}
+						>
+							{c.term}
+							<span style="opacity:0.6; font-size:0.68rem;">{c.books[0].bookCode}</span>
+						</a>
+					))}
+				</div>
+			</details>
+		</section>
+	</div>
+	</div>
+
+	<script is:inline>
+		(function () {
+			var input = document.getElementById("lx-concept-filter");
+			var countEl = document.getElementById("lx-concept-count");
+			var cards = document.querySelectorAll(".lx-concept-card");
+			if (!input) return;
+			input.addEventListener("input", function () {
+				var q = input.value.trim().toLowerCase();
+				var shown = 0;
+				cards.forEach(function (el) {
+					var match = !q || (el.getAttribute("data-search") || "").includes(q);
+					el.style.display = match ? "flex" : "none";
+					if (match) shown++;
+				});
+				if (countEl) {
+					countEl.textContent = "显示 " + shown + " 项跨卷概念";
+				}
+			});
+		})();
+	</script>
+</LixueLayout>

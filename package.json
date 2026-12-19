@@ -12,6 +12,7 @@
     "type-check": "tsc --noEmit",
     "typecheck": "pnpm check && pnpm type-check",
     "new-post": "node scripts/new-post.js",
+    "sync:lixue": "python3 -B scripts/sync-lixue.py && python3 -B scripts/test-lixue-ir.py && node scripts/verify-lixue-math.mjs",
     "format": "biome format --write ./src",
     "lint": "biome check ./src",
     "lint:fix": "biome check --write ./src",

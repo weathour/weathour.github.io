@@ -9,6 +9,11 @@ published: 2026-08-28
 updated: 2026-12-10
 draft: false
 lang: zh_CN
+lixue:
+  role: '公共论说'
+  nodes: ['expr-1', 'expr-5']
+  concepts: ['概念', '对象化', '形式']
+  refs: ['中:1.1', '表:1.1']
 ---
 
 这篇文章曾经写完过。

@@ -9,6 +9,11 @@ tags: [白色相簿2, 日本文学, 夏目漱石, 鲁迅, 共同生活, 自由, 
 category: '文艺作品评论'
 draft: false
 lang: zh_CN
+lixue:
+  role: '文艺细读与具体世界'
+  nodes: ['div-world', 'roots-6']
+  concepts: ['共同自由', '实践', '价值']
+  refs: ['价:2.3']
 ---
 
 > 本文涉及《白色相簿2》Coda 两条 True 路线及冬马 True 追加故事，也涉及《其后》《心》《门》《伤逝》的主要情节与结局。日本文学情节据原作译述。封面为原创概念画。[^sources]

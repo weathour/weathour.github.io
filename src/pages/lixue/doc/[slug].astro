@@ -1,0 +1,133 @@
+---
+import LixueResultCard from "@/components/lixue/LixueResultCard.astro";
+import LixueLayout from "@/layouts/LixueLayout.astro";
+import { EPISTEMIC_META, getDocs } from "@/lib/lixue/data";
+import { renderLixueHtml, renderLixueMarkdown } from "@/lib/lixue/render";
+import type { JointTexDoc, MarkdownPublicDoc } from "@/lib/lixue/types";
+
+export function getStaticPaths() {
+	const docs = getDocs();
+	const mdPaths = docs.markdownDocs.map((doc) => ({
+		params: { slug: doc.slug },
+		props: { kind: "markdown" as const, mdDoc: doc },
+	}));
+	const texPaths = docs.jointTexDocs.map((doc) => ({
+		params: { slug: doc.slug },
+		props: { kind: "jointTex" as const, texDoc: doc },
+	}));
+	return [...mdPaths, ...texPaths];
+}
+
+type Props =
+	| { kind: "markdown"; mdDoc: MarkdownPublicDoc; texDoc?: undefined }
+	| { kind: "jointTex"; texDoc: JointTexDoc; mdDoc?: undefined };
+
+const props = Astro.props;
+const docTitle =
+	props.kind === "markdown" ? props.mdDoc.title : props.texDoc.title;
+const docGroup =
+	props.kind === "markdown" ? props.mdDoc.group : props.texDoc.subtitle;
+const status =
+	props.kind === "markdown"
+		? props.mdDoc.epistemicStatus
+		: props.texDoc.epistemicStatus;
+const epistemic = EPISTEMIC_META[status] ?? EPISTEMIC_META.foundation;
+const renderedMd =
+	props.kind === "markdown" ? renderLixueMarkdown(props.mdDoc.markdown) : "";
+---
+
+<LixueLayout
+	title={docTitle}
+	description={`立学体系公开文献：${docTitle}（${epistemic.label}）。`}
+	breadcrumbs={[
+		{ label: docGroup, href: "/lixue/" },
+		{ label: docTitle },
+	]}
+	pagefindTitle={`${docTitle}（${epistemic.label}）`}
+>
+	<div class="lx-page-card">
+	<div class="lx-reading-col">
+		<header style="margin-bottom: 1.35rem;">
+			<div class="lx-page-kicker">
+				<span>{docGroup}</span>
+				<span>·</span>
+				<span>{epistemic.label}</span>
+			</div>
+			{props.kind === "jointTex" && (
+				<>
+					<h1 class="lx-page-title">{props.texDoc.title}</h1>
+					<p class="lx-page-lead">
+						{props.texDoc.subtitle} · 共 {props.texDoc.claimCount} 条结构化合论主张
+					</p>
+				</>
+			)}
+		</header>
+
+		<div
+			class:list={[
+				"lx-epistemic-banner",
+				{
+					"tone-revise": epistemic.tone === "revise",
+					"tone-accent": epistemic.tone === "accent",
+				},
+			]}
+		>
+			<span class="lx-epistemic-tag">{epistemic.label}</span>
+			<span style="color:var(--lx-ink-muted); flex:1 1 18rem;">{epistemic.note}</span>
+		</div>
+
+		{props.kind === "markdown" ? (
+			<article class="lx-prose" set:html={renderedMd} />
+		) : (
+			<div class="lx-prose">
+				{props.texDoc.sections.map((sec) => (
+					<section id={sec.id} style="margin-bottom:2.1rem;">
+						{sec.title && <h2>{sec.title}</h2>}
+						{sec.blocks.map((blk) => {
+							if (blk.type === "paragraph") {
+								return (
+									<p class="lx-prose-para" set:html={renderLixueHtml(blk.html)} />
+								);
+							}
+							if (blk.type === "result") {
+								return (
+									<LixueResultCard
+										block={blk}
+										bookCode={props.texDoc.code}
+										selfHref={`/lixue/doc/${props.texDoc.slug}/#r${blk.id}`}
+									/>
+								);
+							}
+							if (blk.type === "table") {
+								return (
+									<div class="lx-table-wrap">
+										<table>
+											<thead>
+												<tr>
+													{blk.headers.map((h) => (
+														<th set:html={renderLixueHtml(h)} />
+													))}
+												</tr>
+											</thead>
+											<tbody>
+												{blk.rows.map((row) => (
+													<tr>
+														{row.map((cell) => (
+															<td set:html={renderLixueHtml(cell)} />
+														))}
+													</tr>
+												))}
+											</tbody>
+										</table>
+									</div>
+								);
+							}
+							return null;
+						})}
+					</section>
+				))}
+			</div>
+		)}
+	</div>
+	</div>
+</LixueLayout>

@@ -1,0 +1,311 @@
+---
+import LixueRelatedPosts from "@/components/lixue/LixueRelatedPosts.astro";
+import LixueLayout from "@/layouts/LixueLayout.astro";
+import {
+	formatGlobalRefLabel,
+	getActiveBooksCatalog,
+	getBookFull,
+	getTopology,
+	resolveGlobalRef,
+} from "@/lib/lixue/data";
+import { getBlogPostsForNode } from "@/lib/lixue/post-links";
+import { renderLixueHtml } from "@/lib/lixue/render";
+
+export function getStaticPaths() {
+	return getActiveBooksCatalog().map((b) => ({
+		params: { slug: b.slug },
+	}));
+}
+
+const { slug } = Astro.params;
+const book = getBookFull(slug);
+const topo = getTopology();
+const linkedPosts = await getBlogPostsForNode(book.slug);
+
+const externalBib = book.bibliography.filter((b) => !b.internalSlug);
+const internalBib = book.bibliography.filter((b) => Boolean(b.internalSlug));
+
+const reviseEdges = topo.edges.filter(
+	(e) => e.type === "revise" && (e.from === book.slug || e.to === book.slug),
+);
+const nodeMap = new Map(topo.nodes.map((n) => [n.id, n]));
+---
+
+<LixueLayout
+	title={`${book.code} ${book.roman} · ${book.title}`}
+	description={book.question}
+	breadcrumbs={[
+		{ label: book.department, href: "/lixue/" },
+		{ label: `${book.code} ${book.roman} ${book.title}` },
+	]}
+	pagefindTitle={`${book.code} ${book.roman} ${book.title}（全书纲要与目录）`}
+>
+	<div class="lx-page-card">
+	<div class="lx-reading-col">
+		<header style="margin-bottom: 1.5rem;">
+			<div class="lx-page-kicker">
+				<span>{book.series} {book.roman}</span>
+			</div>
+			<h1 class="lx-page-title">{book.title}</h1>
+			<p class="lx-page-lead">{book.question}</p>
+
+			<div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+				<a
+					href={`/lixue/t/${book.slug}/intro/`}
+					class="lx-pill-btn"
+					style="background:var(--lx-accent-solid); color:var(--lx-accent-ink); border-color:transparent; font-weight:600;"
+				>
+					阅读总论（1–{book.introChapters} 章）→
+				</a>
+				<a href={`/lixue/t/${book.slug}/01/`} class="lx-pill-btn">
+					从第一章读起
+				</a>
+				<a href={`/lixue/?node=${book.slug}`} class="lx-pill-btn">
+					全图定位
+				</a>
+			</div>
+		</header>
+
+		{reviseEdges.length > 0 && (
+			<section class="lx-epistemic-banner tone-revise" style="margin-bottom:1.6rem;">
+				<span class="lx-epistemic-tag">逆向改判</span>
+				<div style="flex:1 1 16rem;">
+					{reviseEdges.map((e) => {
+						const otherId = e.from === book.slug ? e.to : e.from;
+						const other = nodeMap.get(otherId);
+						const dir = e.to === book.slug ? "本卷受反例回修" : "本卷回改上游";
+						return (
+							<div style="margin-bottom:0.2rem;">
+								<strong>{dir}</strong>
+								{other && (
+									<>
+										（<a href={other.href} style="text-decoration:underline;">{other.short} {other.label}</a>）：
+									</>
+								)}
+								{e.label}
+							</div>
+						);
+					})}
+				</div>
+			</section>
+		)}
+
+		<!-- 32-Item Wittgensteinian Outline -->
+		<section id="outline" style="margin-bottom: 2.2rem;">
+			<h2 style="font-family:var(--lx-font-serif); font-size:1.22rem; margin:0 0 0.85rem; padding-bottom:0.35rem; border-bottom:1px dashed var(--lx-border);">
+				全书纲要
+			</h2>
+			<div style="display:flex; flex-direction:column; gap:0.75rem;">
+				{book.outline.map((item) => (
+					<div class="lx-card">
+						<div style="display:flex; align-items:baseline; gap:0.5rem; margin-bottom:0.35rem; flex-wrap:wrap;">
+							<a href={item.href} class="lx-result-id">{item.roman}</a>
+							{item.theme && (
+								<span style="font-size:0.78rem; color:var(--lx-concept); font-weight:600;">{item.theme}</span>
+							)}
+						</div>
+						<a
+							href={item.href}
+							style="display:block; font-family:var(--lx-font-serif); font-size:1.02rem; font-weight:700; margin-bottom:0.5rem; color:var(--lx-ink);"
+							set:html={renderLixueHtml(item.text)}
+						/>
+						{item.subideas.length > 0 && (
+							<ul style="margin:0; padding-left:1.1rem; display:flex; flex-direction:column; gap:0.28rem; font-size:0.89rem; font-family:var(--lx-font-serif); color:var(--lx-ink-muted);">
+								{item.subideas.map((sub) => (
+									<li>
+										<a
+											href={sub.href}
+											class="lx-ref"
+											data-node={sub.globalId ?? undefined}
+											style="margin-right:0.35rem;"
+										>
+											{book.code} {sub.target}
+										</a>
+										<span set:html={renderLixueHtml(sub.text)} />
+									</li>
+								))}
+							</ul>
+						)}
+					</div>
+				))}
+			</div>
+		</section>
+
+		<!-- Parts & Chapters Directory -->
+		<section id="chapters" style="margin-bottom: 2.4rem;">
+			<h2 style="font-family:var(--lx-font-serif); font-size:1.3rem; margin:0 0 0.85rem; padding-bottom:0.35rem; border-bottom:1px solid var(--lx-border);">
+				全书编章目录（共 {book.stats.chapters} 章）
+			</h2>
+			<div style="display:flex; flex-direction:column; gap:1rem;">
+				{book.parts.map((part) => (
+					<div class="lx-card">
+						<div style="font-family:var(--lx-font-serif); font-weight:700; font-size:1rem; color:var(--lx-accent); margin-bottom:0.6rem;">
+							{part.title}
+						</div>
+						<div class="lx-grid-2">
+							{part.chapters.map((ch) => (
+								<a
+									href={`/lixue/t/${book.slug}/${String(ch.number).padStart(2, "0")}/`}
+									style="display:flex; align-items:baseline; justify-content:space-between; gap:0.5rem; padding:0.42rem 0.6rem; border-radius:0.38rem; border:1px solid var(--lx-border); background:var(--lx-surface);"
+								>
+									<span style="font-size:0.88rem;">
+										<strong style="font-family:var(--lx-font-mono); font-size:0.78rem; color:var(--lx-accent); margin-right:0.4rem;">
+											{String(ch.number).padStart(2, "0")}
+										</strong>
+										{ch.title}
+									</span>
+									<span style="font-size:0.73rem; color:var(--lx-ink-faint); flex-shrink:0;">
+										{ch.resultCount} 条
+									</span>
+								</a>
+							))}
+						</div>
+					</div>
+				))}
+			</div>
+		</section>
+
+		<!-- Thematic Syntheses (for 知识与实践 books) -->
+		{book.syntheses.length > 0 && (
+			<section id="syntheses" style="margin-bottom: 2.4rem;">
+				<h2 style="font-family:var(--lx-font-serif); font-size:1.3rem; margin:0 0 0.85rem; padding-bottom:0.35rem; border-bottom:1px solid var(--lx-border);">
+					专题联读（共 {book.syntheses.length} 组）
+				</h2>
+				<details class="lx-card" open={book.syntheses.length <= 16}>
+					<summary style="cursor:pointer; font-weight:600; font-size:0.9rem; color:var(--lx-accent);">
+						展开全部 {book.syntheses.length} 组跨章联读主线
+					</summary>
+					<div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:0.85rem;">
+						{book.syntheses.map((syn) => (
+							<div style="padding-bottom:0.7rem; border-bottom:1px dashed var(--lx-border);">
+								<div style="font-family:var(--lx-font-serif); font-weight:700; font-size:0.96rem; margin-bottom:0.25rem;">
+									{syn.title}
+								</div>
+								<p style="margin:0 0 0.4rem; font-size:0.85rem; color:var(--lx-ink-muted); line-height:1.6;">
+									{syn.summary}
+								</p>
+								<div style="display:flex; flex-wrap:wrap; gap:0.3rem;">
+									{syn.targets.map((gid) => {
+										const m = resolveGlobalRef(gid);
+										return m ? (
+											<a href={m.href} class="lx-chip" data-node={gid}>
+												{formatGlobalRefLabel(gid)} {m.title}
+											</a>
+										) : null;
+									})}
+								</div>
+							</div>
+						))}
+					</div>
+				</details>
+			</section>
+		)}
+
+		<!-- Task Index (按问题直查) -->
+		{book.tasks.length > 0 && (
+			<section id="tasks" style="margin-bottom: 2.4rem;">
+				<h2 style="font-family:var(--lx-font-serif); font-size:1.3rem; margin:0 0 0.85rem; padding-bottom:0.35rem; border-bottom:1px solid var(--lx-border);">
+					按问题直查（共 {book.tasks.length} 问）
+				</h2>
+				<details class="lx-card" open={book.tasks.length <= 24}>
+					<summary style="cursor:pointer; font-weight:600; font-size:0.9rem; color:var(--lx-accent);">
+						查看本书 {book.tasks.length} 条问题与直达命题
+					</summary>
+					<div style="display:flex; flex-direction:column; gap:0.55rem; margin-top:0.8rem;">
+						{book.tasks.map((tk) => (
+							<div style="display:flex; align-items:baseline; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; padding-bottom:0.45rem; border-bottom:1px solid var(--lx-border);">
+								<span style="font-family:var(--lx-font-serif); font-size:0.92rem;">
+									{tk.question}
+								</span>
+								<div style="display:flex; flex-wrap:wrap; gap:0.28rem;">
+									{tk.targets.map((gid) => {
+										const m = resolveGlobalRef(gid);
+										return m ? (
+											<a href={m.href} class="lx-chip" data-node={gid}>
+												{formatGlobalRefLabel(gid)}
+											</a>
+										) : null;
+									})}
+								</div>
+							</div>
+						))}
+					</div>
+				</details>
+			</section>
+		)}
+
+		<!-- Bibliography & Internal Cross-Citations -->
+		<section id="bibliography">
+			<h2 style="font-family:var(--lx-font-serif); font-size:1.3rem; margin:0 0 0.85rem; padding-bottom:0.35rem; border-bottom:1px solid var(--lx-border);">
+				原典题录与所引著作（{externalBib.length} 部原典{internalBib.length > 0 ? ` · ${internalBib.length} 条卷间互引` : ""}）
+			</h2>
+
+			{internalBib.length > 0 && (
+				<div class="lx-card" style="margin-bottom:0.9rem;">
+					<div style="font-size:0.82rem; font-weight:700; color:var(--lx-accent); margin-bottom:0.5rem;">
+						本卷所引本系著作
+					</div>
+					<div style="display:flex; flex-direction:column; gap:0.45rem; font-size:0.86rem;">
+						{internalBib.map((ib) => (
+							<div>
+								<a href={`/lixue/t/${ib.internalSlug}/`} style="font-weight:600; color:var(--lx-accent); text-decoration:underline;">
+									{ib.work}
+								</a>
+								{ib.note && <span style="color:var(--lx-ink-muted);"> — {ib.note}</span>}
+							</div>
+						))}
+					</div>
+				</div>
+			)}
+
+			<details class="lx-card">
+				<summary style="cursor:pointer; font-weight:600; font-size:0.9rem; color:var(--lx-accent);">
+					展开全部 {externalBib.length} 部原典与正文引用处
+				</summary>
+				<div style="display:flex; flex-direction:column; gap:0.55rem; margin-top:0.85rem; font-size:0.85rem;">
+					{externalBib.map((bib) => {
+						const places = book.sourceOccurrences[bib.key] ?? [];
+						return (
+							<div style="padding-bottom:0.5rem; border-bottom:1px solid var(--lx-border);">
+								<div style="display:flex; align-items:baseline; gap:0.45rem; flex-wrap:wrap;">
+									<span class="lx-src" style="cursor:default;">[{bib.key}]</span>
+									<strong style="font-family:var(--lx-font-serif);">{bib.work}</strong>
+									{bib.url && (
+										<a
+											href={bib.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											style="font-size:0.76rem; color:var(--lx-accent);"
+										>
+											出处 ↗
+										</a>
+									)}
+								</div>
+								{bib.note && (
+									<div style="color:var(--lx-ink-muted); margin-top:0.18rem;">
+										{bib.note}
+									</div>
+								)}
+								{places.length > 0 && (
+									<div style="display:flex; flex-wrap:wrap; gap:0.25rem; margin-top:0.28rem;">
+										{places.map((gid) => {
+											const m = resolveGlobalRef(gid);
+											return m ? (
+												<a href={m.href} class="lx-chip" data-node={gid}>
+													{formatGlobalRefLabel(gid)}
+												</a>
+											) : null;
+										})}
+									</div>
+								)}
+							</div>
+						);
+					})}
+				</div>
+			</details>
+		</section>
+
+		<LixueRelatedPosts posts={linkedPosts} heading="博客中的相关展开与作品" />
+	</div>
+	</div>
+</LixueLayout>

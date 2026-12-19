@@ -9,6 +9,11 @@ tags: ["天下无贼", "无间道", "电影", "精神分析", "新生"]
 category: "文艺作品评论"
 draft: false
 lang: "zh_CN"
+lixue:
+  role: '文艺细读与具体世界'
+  nodes: ['roots-3', 'div-subject', 'div-world']
+  concepts: ['主体', '承认', '自我', '历史']
+  refs: ['主:1.1', '价:5.4']
 ---
 
 《无间道》的天台上，刘健明说想做个好人。对面的陈永仁要他把这句话说给法官听。
