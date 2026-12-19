@@ -7,7 +7,7 @@ image: './engineering-model-chain/cover-2026.webp'
 description: "把用途、要求、资料、模型、计算、运行与有地址的证据接成工程判断。展开误差与风险合成、离线选择、学习工具，以及更新后的证据复核与模型返修。"
 tags: ["数学模型", "工程证据", "模型验证", "协同控制"]
 category: 工程实践
-draft: false
+draft: true
 lang: zh_CN
 lixue:
   role: '工程与科学实证'

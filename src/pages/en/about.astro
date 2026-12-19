@@ -1,24 +1,26 @@
 ---
 import { getCollection, render } from "astro:content";
 import Markdown from "@components/misc/Markdown.astro";
-import I18nKey from "../../i18n/i18nKey";
-import { i18n } from "../../i18n/translation";
 import MainGridLayout from "../../layouts/MainGridLayout.astro";
 
-const locale = "en" as const;
 const aboutPost = (await getCollection("spec")).find((entry) =>
 	entry.id.includes("about.en"),
 );
 
 if (!aboutPost) {
-	throw new Error("About page content not found");
+	throw new Error("English about page content not found");
 }
 
 const { Content } = await render(aboutPost);
 ---
-<MainGridLayout locale={locale} title={i18n(I18nKey.about, locale)} description={i18n(I18nKey.about, locale)} lang={locale}>
+<MainGridLayout locale="zh_CN" title="About (English)" description="About Weathour (English Bio)" lang="en">
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
         <div class="card-base z-10 px-9 py-6 relative w-full ">
+            <div class="flex justify-end mb-2">
+                <a href="/about/" class="text-xs font-medium text-[var(--primary)] hover:underline">
+                    中文个人简介 →
+                </a>
+            </div>
             <Markdown class="mt-2">
                 <Content />
             </Markdown>

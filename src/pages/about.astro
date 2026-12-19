@@ -20,6 +20,11 @@ const { Content } = await render(aboutPost);
 <MainGridLayout locale={locale} title={i18n(I18nKey.about, locale)} description={i18n(I18nKey.about, locale)} lang={locale}>
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
         <div class="card-base z-10 px-9 py-6 relative w-full ">
+            <div class="flex justify-end mb-2">
+                <a href="/en/about/" class="text-xs font-medium text-[var(--primary)] hover:underline">
+                    English Bio →
+                </a>
+            </div>
             <Markdown class="mt-2">
                 <Content />
             </Markdown>

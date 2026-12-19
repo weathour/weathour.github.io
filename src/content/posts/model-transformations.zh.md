@@ -7,7 +7,7 @@ image: './model-transformations/cover-2026.webp'
 description: "从有限网络的训练核、特征几何与宽深尺度，进入自注意力的粒子和测度，推导归一化、有限误差、聚集及极限次序，说明结论怎样回到读出、机制和实现。"
 tags: ["数学模型", "神经网络", "Transformer", "模型变换", "尺度"]
 category: 工程实践
-draft: false
+draft: true
 lang: zh_CN
 lixue:
   role: '工程与科学实证'

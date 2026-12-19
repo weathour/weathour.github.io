@@ -7,7 +7,7 @@ image: './inside-the-model/cover-2026.webp'
 description: "从有类型的呈现进入关系、动力学、概率、优化、因果与状态型程序，逐步建立观察和身份的判据，再以网络训练、等价类和 Yoneda 说明结构保持需要什么条件。"
 tags: ["数学模型", "形式语义", "神经网络", "概率", "因果模型"]
 category: 工程实践
-draft: false
+draft: true
 lang: zh_CN
 lixue:
   role: '工程与形式展开'

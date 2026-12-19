@@ -7,7 +7,7 @@ image: './mathematical-language-and-problems/cover-2026.webp'
 description: "从调度证明进入观察、历史、策略、商与增强路径，展开数学对象和语言怎样共同发展，以及模型内部、开放互联和工程用途的三种视角。"
 tags: ["数学建模", "数学语言", "模型语义", "系统"]
 category: 工程实践
-draft: false
+draft: true
 lang: zh_CN
 lixue:
   role: '工程与形式展开'

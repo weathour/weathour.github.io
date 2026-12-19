@@ -4,6 +4,7 @@ import {
 	getBacklinks,
 	resolveGlobalRef,
 } from "@/lib/lixue/data";
+import { getBlogPostsForRef } from "@/lib/lixue/post-links";
 import { renderLixueHtml } from "@/lib/lixue/render";
 import type { ResultBlock } from "@/lib/lixue/types";
 
@@ -16,6 +17,7 @@ interface Props {
 const { block, bookCode, selfHref } = Astro.props;
 const allBacklinks = getBacklinks();
 const backlinks = allBacklinks[block.globalId] ?? [];
+const blogPosts = await getBlogPostsForRef(block.globalId);
 
 const bodyHtml = renderLixueHtml(block.html);
 const proofHtml = block.proofHtml ? renderLixueHtml(block.proofHtml) : "";
@@ -32,7 +34,8 @@ const hasLineage =
 	refChips.length > 0 ||
 	relatedChips.length > 0 ||
 	backlinks.length > 0 ||
-	block.terms.length > 0;
+	block.terms.length > 0 ||
+	blogPosts.length > 0;
 
 const idDisplay =
 	bookCode === "合" || bookCode === "学"
@@ -136,6 +139,22 @@ const idDisplay =
 							class="lx-lineage-link is-concept"
 						>
 							{term}
+						</a>
+					))}
+				</span>
+			)}
+
+			{blogPosts.length > 0 && (
+				<span class="lx-lineage-inline">
+					<span class="lx-lineage-label">博客展开</span>
+					{blogPosts.map((post) => (
+						<a
+							href={post.href}
+							data-no-swup
+							class="lx-lineage-link is-blog"
+							title={post.description || post.title}
+						>
+							《{post.title}》 →
 						</a>
 					))}
 				</span>

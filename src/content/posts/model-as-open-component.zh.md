@@ -7,7 +7,7 @@ image: './model-as-open-component/cover-2026.webp'
 description: "从共同历史构造互联与隐藏，闭合反馈契约，并在允许上下文中证明替换。延迟、概率、工具作用与协议能力分别改变需要保留的关系。"
 tags: ["数学模型", "反馈控制", "接口", "契约"]
 category: 工程实践
-draft: false
+draft: true
 lang: zh_CN
 lixue:
   role: '工程与系统展开'

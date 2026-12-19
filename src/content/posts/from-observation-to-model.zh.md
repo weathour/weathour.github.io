@@ -7,7 +7,7 @@ image: './from-observation-to-model/cover-2026.webp'
 description: "从装置边界、守恒与测量出发，完整展开参数辨认、观察状态、抽样总体与干预，并推导预测误差怎样进入阈值时刻和动作选择。"
 tags: ["数学建模", "参数辨认", "测量", "经验有效性"]
 category: 工程实践
-draft: false
+draft: true
 lang: zh_CN
 lixue:
   role: '工程与科学实证'

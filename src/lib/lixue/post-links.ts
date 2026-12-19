@@ -14,6 +14,7 @@ export interface LinkedBlogPost {
 }
 
 let cachedPostsPromise: Promise<LinkedBlogPost[]> | null = null;
+let cachedRefMapPromise: Promise<Map<string, LinkedBlogPost[]>> | null = null;
 
 export async function getAllLinkedBlogPosts(): Promise<LinkedBlogPost[]> {
 	if (!cachedPostsPromise) {
@@ -56,4 +57,27 @@ export async function getBlogPostsForConcept(
 ): Promise<LinkedBlogPost[]> {
 	const all = await getAllLinkedBlogPosts();
 	return all.filter((p) => p.concepts.includes(term));
+}
+
+export async function getBlogPostsForRef(
+	globalId: string,
+): Promise<LinkedBlogPost[]> {
+	if (!cachedRefMapPromise) {
+		cachedRefMapPromise = getAllLinkedBlogPosts().then((all) => {
+			const map = new Map<string, LinkedBlogPost[]>();
+			for (const post of all) {
+				for (const ref of post.refs) {
+					const list = map.get(ref);
+					if (list) {
+						list.push(post);
+					} else {
+						map.set(ref, [post]);
+					}
+				}
+			}
+			return map;
+		});
+	}
+	const map = await cachedRefMapPromise;
+	return map.get(globalId) ?? [];
 }

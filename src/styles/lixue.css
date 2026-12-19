@@ -749,6 +749,11 @@ body.lx-body {
 	color: var(--lx-concept);
 }
 
+.lx-lineage-link.is-blog {
+	color: var(--lx-accent);
+	font-weight: 500;
+}
+
 .lx-chip {
 	display: inline-flex;
 	align-items: center;

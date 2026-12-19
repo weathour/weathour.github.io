@@ -7,7 +7,7 @@ updated: 2026-12-10
 image: './traffic-disturbance-local-propagation/traffic-disturbance-local-propagation-cover.webp'
 tags: ['交通流', '队列控制', '调和分析', '谱分析', '波包', 'Kakeya']
 category: '工程实践'
-draft: false
+draft: true
 lang: zh_CN
 lixue:
   role: '工程专题案例'

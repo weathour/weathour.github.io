@@ -39,6 +39,7 @@ export default defineConfig({
 			// the default value `transition-` cause transition delay
 			// when the Tailwind class `transition-all` is used
 			containers: ["#top-row", "#main-grid", "#toc"],
+			ignore: ["/lixue"],
 			smoothScrolling: true,
 			cache: true,
 			preload: true,
