@@ -32,14 +32,14 @@ class TestLixueIR(unittest.TestCase):
         }
 
     def test_exact_book_and_count_parity(self) -> None:
-        self.assertEqual(self.manifest["activeBooks"], 12)
-        self.assertEqual(self.manifest["frozenBooks"], 2)
-        self.assertEqual(self.manifest["chapters"], 282)
-        self.assertEqual(self.manifest["results"], 3372)
+        self.assertEqual(self.manifest["activeBooks"], 13)
+        self.assertEqual(self.manifest["frozenBooks"], 1)
+        self.assertEqual(self.manifest["chapters"], 308)
+        self.assertEqual(self.manifest["results"], 3555)
         self.assertEqual(self.manifest["jointClaims"], 26)
-        self.assertEqual(self.manifest["sharedConcepts"], 132)
-        self.assertEqual(self.manifest["uniqueTerms"], 798)
-        self.assertGreaterEqual(self.manifest["uniqueWorks"], 385)
+        self.assertEqual(self.manifest["sharedConcepts"], 137)
+        self.assertEqual(self.manifest["uniqueTerms"], 1071)
+        self.assertGreaterEqual(self.manifest["uniqueWorks"], 420)
         # Ensure frozen books have NO full book JSON exported
         for b in self.books_catalog:
             if b["status"] == "frozen":
@@ -58,6 +58,7 @@ class TestLixueIR(unittest.TestCase):
             "practice-3": "知识、技术与创造/知识与实践/Ⅲ　人与智能体的共同实践",
             "expr-1": "语言、文化与艺术/表达与传播/Ⅰ　中文表达",
             "expr-2": "语言、文化与艺术/表达与传播/Ⅱ　学术论文写作",
+            "expr-4": "语言、文化与艺术/表达与传播/Ⅳ　公共传播",
             "expr-5": "语言、文化与艺术/表达与传播/Ⅴ　表达的一般理论",
         }
         for slug, rel in rel_paths.items():

@@ -242,6 +242,23 @@ ACTIVE_BOOKS: list[dict[str, Any]] = [
         "order": 12,
         "introChapters": 3,
     },
+    {
+        "slug": "expr-4",
+        "code": "公",
+        "roman": "Ⅳ",
+        "title": "公共传播",
+        "subtitle": "表达与传播专论",
+        "departmentId": "div-culture",
+        "department": "语言、文化与艺术",
+        "seriesId": "expression",
+        "series": "表达与传播",
+        "relPath": "语言、文化与艺术/表达与传播/Ⅳ　公共传播",
+        "question": "个人怎样在当代媒介与公共场域中先被看见，依不同目的赢得注意、传播、信任与长期影响力，并清醒权衡所要表达的内容？",
+        "status": "active",
+        "layer": 2,
+        "order": 13,
+        "introChapters": 3,
+    },
 ]
 
 FROZEN_BOOKS: list[dict[str, Any]] = [
@@ -256,22 +273,6 @@ FROZEN_BOOKS: list[dict[str, Any]] = [
         "seriesId": "expression",
         "series": "表达与传播",
         "question": "一幅图、一张表怎样把可比较的关系交给读者？",
-        "status": "frozen",
-        "layer": 2,
-        "order": 13,
-        "note": "本卷当前暂冻，保留体例与位置，原议问题待后续重启重订。",
-    },
-    {
-        "slug": "expr-4",
-        "code": "公",
-        "roman": "Ⅳ",
-        "title": "公共表达与视听传播",
-        "subtitle": "表达与传播专论（暂冻留位）",
-        "departmentId": "div-culture",
-        "department": "语言、文化与艺术",
-        "seriesId": "expression",
-        "series": "表达与传播",
-        "question": "公众能够从作品中听见什么、看见什么、怎样回应？",
         "status": "frozen",
         "layer": 2,
         "order": 14,
@@ -557,12 +558,16 @@ def tex_inline_to_html(
     out_terms: list[str],
     math_sink: list[dict[str, Any]],
     ctx: str,
+    _nested: bool = False,
 ) -> str:
     """Convert TeX prose fragment to clean semantic HTML while recording refs/srcs/terms/math."""
-    protected, store = protect_math(text)
+    if _nested:
+        protected, store = text, []
+    else:
+        protected, store = protect_math(text)
     # Remove harmless print-only macros
     protected = re.sub(r"\\Needspace\{[^{}]*\}", "", protected)
-    protected = re.sub(r"\\(?:clearpage|newpage|nobreak|thispagestyle\{[^{}]*\}|vspace\*?\{[^{}]*\}|parindent=\S+|renewcommand\{[^{}]*\}\{[^{}]*\})", "", protected)
+    protected = re.sub(r"\\(?:clearpage|newpage|nobreak|thispagestyle\{[^{}]*\}|vspace\*?\{[^{}]*\}|parindent=\S+|renewcommand\{[^{}]*\}\{[^{}]*\}|indent\b\s*|noindent\b\s*)", "", protected)
     protected = protected.replace("\\qquad", "　　").replace("\\quad", "　").replace("~", " ")
     protected = protected.replace("\\%", "%").replace("\\&", "&").replace("\\_", "_").replace("\\#", "#")
 
@@ -616,14 +621,14 @@ def tex_inline_to_html(
                         inner = tex_inline_to_html(
                             arg, book_slug=book_slug, book_code=book_code, chapter=chapter,
                             rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=xsee_map,
-                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx
+                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, _nested=True
                         )
                         out.append(f"<em>{inner}</em>")
                     elif cmd in {"textbf", "strongsong"}:
                         inner = tex_inline_to_html(
                             arg, book_slug=book_slug, book_code=book_code, chapter=chapter,
                             rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=xsee_map,
-                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx
+                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, _nested=True
                         )
                         out.append(f"<strong>{inner}</strong>")
                     elif cmd == "texttt":
@@ -634,7 +639,7 @@ def tex_inline_to_html(
                         inner = tex_inline_to_html(
                             arg, book_slug=book_slug, book_code=book_code, chapter=chapter,
                             rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=xsee_map,
-                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx
+                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, _nested=True
                         )
                         out.append(f'<span class="lx-footnote" title="注">（注：{inner}）</span>')
                     i = next_i
@@ -668,26 +673,50 @@ def tex_inline_to_html(
                     i = j
                     continue
         if protected[i] == "{":
-            # Handle grouped {\figtext ...} or {\strongsong ...}
+            # Handle grouped {\bfseries ...}, {\itshape ...}, {\figtext ...} or {\strongsong ...}
             arg, next_i = extract_balanced_arg(protected, i)
+            m_bf = re.match(r"\\(?:bfseries|bf)\s+", arg)
+            m_it = re.match(r"\\(?:itshape|em)\s+", arg)
             m_style = re.match(r"\\(?:figtext|notetext|strongsong)\s+", arg)
-            if m_style:
+            if m_bf:
+                inner = tex_inline_to_html(
+                    arg[m_bf.end():], book_slug=book_slug, book_code=book_code, chapter=chapter,
+                    rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=xsee_map,
+                    out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, _nested=True
+                )
+                out.append(f"<strong>{inner}</strong>")
+            elif m_it:
+                inner = tex_inline_to_html(
+                    arg[m_it.end():], book_slug=book_slug, book_code=book_code, chapter=chapter,
+                    rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=xsee_map,
+                    out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, _nested=True
+                )
+                out.append(f"<em>{inner}</em>")
+            elif m_style:
                 inner = tex_inline_to_html(
                     arg[m_style.end():], book_slug=book_slug, book_code=book_code, chapter=chapter,
                     rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=xsee_map,
-                    out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx
+                    out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, _nested=True
                 )
                 out.append(f'<span class="lx-note-inline">{inner}</span>')
             else:
-                out.append(html.escape(arg))
+                inner = tex_inline_to_html(
+                    arg, book_slug=book_slug, book_code=book_code, chapter=chapter,
+                    rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=xsee_map,
+                    out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, _nested=True
+                )
+                out.append(inner)
             i = next_i
             continue
         out.append(html.escape(protected[i]))
         i += 1
 
     joined = "".join(out)
-    # Collapse stray internal newlines in prose to single space/empty for CJK
+    # Collapse stray internal newlines in prose to single space/empty for CJK, trim leading <br/>
     joined = re.sub(r"\s*\n\s*", "", joined)
+    if _nested:
+        return joined
+    joined = re.sub(r"^(?:<br/>)+", "", joined)
     return restore_math_tokens(joined, store, math_sink, ctx)
 
 
@@ -1498,7 +1527,6 @@ BOOK_DIR_TO_SLUG = {f"著作/{b['relPath']}": b["slug"] for b in ACTIVE_BOOKS}
 BOOK_DIR_TO_CODE = {f"著作/{b['relPath']}": b["code"] for b in ACTIVE_BOOKS}
 FROZEN_DIR_TO_SLUG = {
     "著作/语言、文化与艺术/表达与传播/Ⅲ　论文图表设计与制作": "expr-3",
-    "著作/语言、文化与艺术/表达与传播/Ⅳ　公共表达与视听传播": "expr-4",
 }
 
 EXCLUDED_LINK_MARKERS = (
@@ -1798,7 +1826,7 @@ def build_topology(
     built_division_extensions = [
         {
             "division": "语言、文化与艺术",
-            "activeSeries": "表达与传播（Ⅰ 中、Ⅱ 文、Ⅴ 表；Ⅲ 图、Ⅳ 公暂冻）",
+            "activeSeries": "表达与传播（Ⅰ 中、Ⅱ 文、Ⅳ 公、Ⅴ 表；Ⅲ 图暂冻）",
             "foundations": [
                 f for f in [
                     field_by_name.get("语言、符号与意义"),
@@ -1855,8 +1883,8 @@ def build_topology(
         {"id": "expr-5", "label": "表达的一般理论", "short": "表 Ⅴ", "code": "表", "layer": 2, "kind": "discipline-book", "status": "active", "x": 770, "y": 462, "href": "/lixue/t/expr-5/", "question": books_full["expr-5"]["question"]},
         {"id": "expr-1", "label": "中文表达", "short": "中 Ⅰ", "code": "中", "layer": 2, "kind": "discipline-book", "status": "active", "x": 685, "y": 556, "href": "/lixue/t/expr-1/", "question": books_full["expr-1"]["question"]},
         {"id": "expr-2", "label": "学术论文写作", "short": "文 Ⅱ", "code": "文", "layer": 2, "kind": "discipline-book", "status": "active", "x": 850, "y": 556, "href": "/lixue/t/expr-2/", "question": books_full["expr-2"]["question"]},
-        {"id": "expr-3", "label": "论文图表设计与制作", "short": "图 Ⅲ·冻", "code": "图", "layer": 2, "kind": "frozen-book", "status": "frozen", "x": 1005, "y": 524, "href": "/lixue/?node=expr-3", "question": FROZEN_BOOKS[0]["question"]},
-        {"id": "expr-4", "label": "公共表达与视听传播", "short": "公 Ⅳ·冻", "code": "公", "layer": 2, "kind": "frozen-book", "status": "frozen", "x": 1005, "y": 584, "href": "/lixue/?node=expr-4", "question": FROZEN_BOOKS[1]["question"]},
+        {"id": "expr-4", "label": "公共传播", "short": "公 Ⅳ", "code": "公", "layer": 2, "kind": "discipline-book", "status": "active", "x": 1020, "y": 556, "href": "/lixue/t/expr-4/", "question": books_full["expr-4"]["question"]},
+        {"id": "expr-3", "label": "论文图表设计与制作", "short": "图 Ⅲ·冻", "code": "图", "layer": 2, "kind": "frozen-book", "status": "frozen", "x": 1020, "y": 622, "href": "/lixue/?node=expr-3", "question": FROZEN_BOOKS[0]["question"]},
         {"id": "topic-academy", "label": "学术共同体", "short": "合论", "code": "学", "layer": 2, "kind": "synthesis", "status": "active", "x": 450, "y": 592, "href": "/lixue/doc/topic-academy/", "question": "概念何以必须继续展开？学术共同体如何维持或损害它所承认的原则？"},
         {"id": "topic-cross", "label": "诸书互校与回审", "short": "互校", "code": "校", "layer": 2, "kind": "synthesis", "status": "active", "x": 230, "y": 592, "href": "/lixue/doc/topic-cross-check/", "question": "同一个判断换一处条件在哪里变了意思？反例如何改写旧稿？"},
         # Layer 3: Reserved Future Divisions (Five Remaining Divisions of 八学部)
@@ -1896,7 +1924,9 @@ def build_topology(
         {"from": "expr-5", "to": "expr-1", "type": "derive", "label": "汉语成意、留两解与风格创造"},
         {"from": "expr-5", "to": "expr-2", "type": "derive", "label": "作者判断、同行承认与作品自立"},
         {"from": "expr-5", "to": "expr-3", "type": "derive", "label": "视觉比较关系（暂冻留位）"},
-        {"from": "expr-5", "to": "expr-4", "type": "derive", "label": "公共媒介与受众回应（暂冻留位）"},
+        {"from": "expr-5", "to": "expr-4", "type": "derive", "label": "个人公共传播、注意可见与五媒介实战"},
+        {"from": "roots-5", "to": "expr-4", "type": "derive", "label": "平台设施、流量现实抽象与个人持续生产底账"},
+        {"from": "roots-6", "to": "expr-4", "type": "derive", "label": "表达主权、真担责更正与反媚俗底线"},
         # 跨支合论
         {"from": "practice-1", "to": "topic-academy", "type": "derive", "label": "复查之力与知识公共性"},
         {"from": "practice-2", "to": "topic-academy", "type": "derive", "label": "研究议程与仪器配置"},
@@ -1976,7 +2006,7 @@ def main() -> int:
     books_full: dict[str, dict[str, Any]] = {}
     books_catalog: list[dict[str, Any]] = []
 
-    print("[1/7] Parsing 12 active books (TeX + TSV + 原典题录)...")
+    print(f"[1/7] Parsing {len(ACTIVE_BOOKS)} active books (TeX + TSV + 原典题录)...")
     for meta in ACTIVE_BOOKS:
         full_book, cat_entry = compile_book(meta, math_sink)
         books_full[meta["slug"]] = full_book
