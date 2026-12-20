@@ -135,10 +135,17 @@ const nextCh =
 						}
 						if (blk.type === "diagram") {
 							return (
-								<figure class="lx-diagram-card">
+								<figure class="lx-diagram-card" id={blk.anchorId}>
 									<div set:html={blk.svg} />
-									{blk.caption && (
-										<figcaption class="lx-diagram-caption">{blk.caption}</figcaption>
+									{blk.captionHtml ? (
+										<figcaption
+											class="lx-diagram-caption"
+											set:html={renderLixueHtml(blk.captionHtml)}
+										/>
+									) : (
+										blk.caption && (
+											<figcaption class="lx-diagram-caption">{blk.caption}</figcaption>
+										)
 									)}
 								</figure>
 							);

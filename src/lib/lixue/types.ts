@@ -104,7 +104,9 @@ export interface TableBlock {
 export interface DiagramBlock {
 	type: "diagram";
 	id: string;
+	anchorId?: string;
 	caption: string;
+	captionHtml?: string;
 	svg: string;
 }
 

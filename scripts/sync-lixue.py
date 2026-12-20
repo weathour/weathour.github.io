@@ -243,6 +243,23 @@ ACTIVE_BOOKS: list[dict[str, Any]] = [
         "introChapters": 3,
     },
     {
+        "slug": "expr-3",
+        "code": "视",
+        "roman": "Ⅲ",
+        "title": "学术视觉呈现",
+        "subtitle": "表达与传播专论",
+        "departmentId": "div-culture",
+        "department": "语言、文化与艺术",
+        "seriesId": "expression",
+        "series": "表达与传播",
+        "relPath": "语言、文化与艺术/表达与传播/Ⅲ　学术视觉呈现",
+        "question": "论文图表、三线表与学术 PPT 怎样做到既严格可核对、又具备成体系的学术高级感？",
+        "status": "active",
+        "layer": 2,
+        "order": 13,
+        "introChapters": 3,
+    },
+    {
         "slug": "expr-4",
         "code": "公",
         "roman": "Ⅳ",
@@ -256,29 +273,12 @@ ACTIVE_BOOKS: list[dict[str, Any]] = [
         "question": "个人怎样在当代媒介与公共场域中先被看见，依不同目的赢得注意、传播、信任与长期影响力，并清醒权衡所要表达的内容？",
         "status": "active",
         "layer": 2,
-        "order": 13,
+        "order": 14,
         "introChapters": 3,
     },
 ]
 
-FROZEN_BOOKS: list[dict[str, Any]] = [
-    {
-        "slug": "expr-3",
-        "code": "图",
-        "roman": "Ⅲ",
-        "title": "论文图表设计与制作",
-        "subtitle": "表达与传播专论（暂冻留位）",
-        "departmentId": "div-culture",
-        "department": "语言、文化与艺术",
-        "seriesId": "expression",
-        "series": "表达与传播",
-        "question": "一幅图、一张表怎样把可比较的关系交给读者？",
-        "status": "frozen",
-        "layer": 2,
-        "order": 14,
-        "note": "本卷当前暂冻，保留体例与位置，原议问题待后续重启重订。",
-    },
-]
+FROZEN_BOOKS: list[dict[str, Any]] = []
 
 BOOK_BY_CODE = {b["code"]: b for b in ACTIVE_BOOKS}
 BOOK_BY_SLUG = {b["slug"]: b for b in ACTIVE_BOOKS + FROZEN_BOOKS}
@@ -558,6 +558,7 @@ def tex_inline_to_html(
     out_terms: list[str],
     math_sink: list[dict[str, Any]],
     ctx: str,
+    plate_meta: dict[str, tuple[int, int]] | None = None,
     _nested: bool = False,
 ) -> str:
     """Convert TeX prose fragment to clean semantic HTML while recording refs/srcs/terms/math."""
@@ -567,7 +568,7 @@ def tex_inline_to_html(
         protected, store = protect_math(text)
     # Remove harmless print-only macros
     protected = re.sub(r"\\Needspace\{[^{}]*\}", "", protected)
-    protected = re.sub(r"\\(?:clearpage|newpage|nobreak|thispagestyle\{[^{}]*\}|vspace\*?\{[^{}]*\}|parindent=\S+|renewcommand\{[^{}]*\}\{[^{}]*\}|indent\b\s*|noindent\b\s*)", "", protected)
+    protected = re.sub(r"\\(?:clearpage|newpage|nobreak|thispagestyle\{[^{}]*\}|vspace\*?\{[^{}]*\}|setlength\{[^{}]*\}\{[^{}]*\}|parindent=\S+|renewcommand\{[^{}]*\}\{[^{}]*\}|indent\b\s*|noindent\b\s*)", "", protected)
     protected = protected.replace("\\qquad", "　　").replace("\\quad", "　").replace("~", " ")
     protected = protected.replace("\\%", "%").replace("\\&", "&").replace("\\_", "_").replace("\\#", "#")
 
@@ -580,7 +581,13 @@ def tex_inline_to_html(
             if m:
                 cmd = m.group(1)
                 j = i + len(m.group(0))
-                if cmd in {"res", "term", "src", "chap", "loc", "textit", "textbf", "texttt", "strongsong", "figtext", "notetext", "footnote"} and j < n and protected[j] == "{":
+                if cmd == "textbackslash":
+                    out.append("\\")
+                    i = j
+                    while i < n and protected[i] == " ":
+                        i += 1
+                    continue
+                if cmd in {"res", "term", "src", "chap", "loc", "pref", "textit", "textbf", "texttt", "strongsong", "figtext", "notetext", "footnote"} and j < n and protected[j] == "{":
                     arg, next_i = extract_balanced_arg(protected, j)
                     if cmd == "res":
                         kind, title = rs_meta[arg]
@@ -591,6 +598,12 @@ def tex_inline_to_html(
                         href = f"/lixue/t/{book_slug}/{target_ch:02d}/#r{arg}"
                         out.append(
                             f'<a class="lx-ref" href="{href}" data-node="{html.escape(gid, quote=True)}" title="{html.escape(kind + " " + arg + " · " + title, quote=True)}">{html.escape(kind)} {html.escape(arg)}</a>'
+                        )
+                    elif cmd == "pref":
+                        p_num, p_ch = (plate_meta or {}).get(arg, (0, chapter))
+                        label_p = f"图版 {p_num}" if p_num else arg
+                        out.append(
+                            f'<a class="lx-ref lx-pref" href="/lixue/t/{book_slug}/{p_ch:02d}/#plate-{html.escape(arg, quote=True)}">{html.escape(label_p)}</a>'
                         )
                     elif cmd == "term":
                         if arg not in out_terms:
@@ -621,25 +634,26 @@ def tex_inline_to_html(
                         inner = tex_inline_to_html(
                             arg, book_slug=book_slug, book_code=book_code, chapter=chapter,
                             rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=xsee_map,
-                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, _nested=True
+                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, plate_meta=plate_meta, _nested=True
                         )
                         out.append(f"<em>{inner}</em>")
                     elif cmd in {"textbf", "strongsong"}:
                         inner = tex_inline_to_html(
                             arg, book_slug=book_slug, book_code=book_code, chapter=chapter,
                             rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=xsee_map,
-                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, _nested=True
+                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, plate_meta=plate_meta, _nested=True
                         )
                         out.append(f"<strong>{inner}</strong>")
                     elif cmd == "texttt":
-                        out.append(f"<code>{html.escape(arg)}</code>")
+                        inner_tt = arg.replace("\\textbackslash ", "\\").replace("\\textbackslash", "\\")
+                        out.append(f"<code>{html.escape(inner_tt)}</code>")
                     elif cmd in {"figtext", "notetext"}:
                         out.append(f'<span class="lx-note-inline">{html.escape(arg)}</span>')
                     elif cmd == "footnote":
                         inner = tex_inline_to_html(
                             arg, book_slug=book_slug, book_code=book_code, chapter=chapter,
                             rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=xsee_map,
-                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, _nested=True
+                            out_refs=out_refs, out_srcs=out_srcs, out_terms=out_terms, math_sink=math_sink, ctx=ctx, plate_meta=plate_meta, _nested=True
                         )
                         out.append(f'<span class="lx-footnote" title="注">（注：{inner}）</span>')
                     i = next_i
@@ -734,7 +748,7 @@ def parse_tabular(tex_block: str, ctx_kwargs: dict[str, Any]) -> dict[str, Any]:
     m = re.search(r"\\begin\{tabular\}\{[^}]*\}(.*?)\\end\{tabular\}", tex_block, re.S)
     assert m, f"Invalid tabular block: {tex_block[:80]}"
     body = m.group(1)
-    body = re.sub(r"\\hline", "", body).strip()
+    body = re.sub(r"\\(?:toprule|midrule|bottomrule|hline)\b", "", body).strip()
     raw_rows = [r.strip() for r in re.split(r"\\\\", body) if r.strip()]
     parsed_rows = []
     for r in raw_rows:
@@ -804,6 +818,8 @@ def compile_book(meta: dict[str, Any], math_sink: list[dict[str, Any]]) -> tuple
     rs_meta: dict[str, tuple[str, str]] = {}
     sec_meta: dict[str, str] = {}
     chap_titles: dict[int, str] = {}
+    plate_meta: dict[str, tuple[int, int]] = {}
+    plate_counter = 0
 
     for n, raw in raw_chapters.items():
         cm = re.findall(r"\\Chapter\{([^{}]+)\}", raw)
@@ -814,6 +830,9 @@ def compile_book(meta: dict[str, Any], math_sink: list[dict[str, Any]]) -> tuple
         for ridx, (rkind, rtitle) in enumerate(re.findall(r"\\Result\{([^{}]+)\}\{([^{}]+)\}", raw), 1):
             assert rkind in RESULT_KIND_GROUPS, f"Unknown Result kind {rkind} in {meta['slug']} {n}.{ridx}"
             rs_meta[f"{n}.{ridx}"] = (rkind, rtitle)
+        for pid in re.findall(r"^\\Plate\{([A-Za-z0-9_-]+)\}\{", raw, re.M):
+            plate_counter += 1
+            plate_meta[pid] = (plate_counter, n)
 
     # Bibliography (allow 3 or 4 cols; 3-col rows have no external URL, e.g. internal cross-book citations)
     bib_meta: dict[str, dict[str, str]] = {}
@@ -917,6 +936,25 @@ def compile_book(meta: dict[str, Any], math_sink: list[dict[str, Any]]) -> tuple
                     flags=re.S,
                 )
 
+        # Pre-extract \Plate{id}{caption} blocks with balanced brace parsing
+        plate_store: list[tuple[str, str]] = []
+        if "\\Plate{" in body:
+            parts_p: list[str] = []
+            pos = 0
+            while True:
+                hit = body.find("\\Plate{", pos)
+                if hit < 0:
+                    parts_p.append(body[pos:])
+                    break
+                parts_p.append(body[pos:hit])
+                pid, p1 = extract_balanced_arg(body, hit + 6)
+                pcap, p2 = extract_balanced_arg(body, p1)
+                idx_pl = len(plate_store)
+                plate_store.append((pid.strip(), pcap.strip()))
+                parts_p.append(f"\n\n__PLATE__{idx_pl}__\n\n")
+                pos = p2
+            body = "".join(parts_p)
+
         # Protect multi-paragraph \proof ... \qed blocks before blank-line splitting
         proof_store: list[str] = []
 
@@ -976,6 +1014,47 @@ def compile_book(meta: dict[str, Any], math_sink: list[dict[str, Any]]) -> tuple
                 last_result_block = None
                 continue
 
+            # Plate sentinel (reads book's 图版/{pid}.svg directly as calibrated pure-vector diagram)
+            m_pl = re.fullmatch(r"__PLATE__(\d+)__", para)
+            if m_pl:
+                pid, pcap_tex = plate_store[int(m_pl.group(1))]
+                svg_path = bdir / "图版" / f"{pid}.svg"
+                assert svg_path.is_file(), f"Missing plate SVG: {svg_path}"
+                raw_svg = svg_path.read_text(encoding="utf-8").strip()
+                raw_svg = re.sub(r"^<\?xml[^>]*\?>\s*", "", raw_svg)
+                # Strip fixed pt width/height on outer <svg> so CSS scales cleanly via viewBox
+                def _style_outer_svg(m_svg: re.Match[str]) -> str:
+                    tag = m_svg.group(0)
+                    tag = re.sub(r'\s+width="[^"]*"', "", tag)
+                    tag = re.sub(r'\s+height="[^"]*"', "", tag)
+                    if 'class="' in tag:
+                        tag = re.sub(r'class="([^"]*)"', r'class="\1 lx-svg-diagram lx-plate-svg"', tag, count=1)
+                    else:
+                        tag = tag[:-1] + ' class="lx-svg-diagram lx-plate-svg">'
+                    return tag
+                clean_svg = re.sub(r"<svg\b[^>]*>", _style_outer_svg, raw_svg, count=1)
+                p_num, _ = plate_meta[pid]
+                b_refs, b_srcs, b_terms = [], [], []
+                cap_html = tex_inline_to_html(
+                    f"\\textbf{{图版 {p_num}}}　" + pcap_tex,
+                    book_slug=meta["slug"], book_code=meta["code"], chapter=n,
+                    rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=None,
+                    out_refs=b_refs, out_srcs=b_srcs, out_terms=b_terms,
+                    math_sink=math_sink, ctx=f"{meta['slug']}:plate:{pid}", plate_meta=plate_meta,
+                )
+                cur_blocks.append(
+                    {
+                        "type": "diagram",
+                        "id": f"{meta['slug']}:{pid}",
+                        "anchorId": f"plate-{pid}",
+                        "caption": strip_html_tags(cap_html),
+                        "captionHtml": cap_html,
+                        "svg": clean_svg,
+                    }
+                )
+                last_result_block = None
+                continue
+
             # Stashed environment
             m_env = re.fullmatch(r"__ENV__(\d+)__", para)
             if m_env:
@@ -987,7 +1066,7 @@ def compile_book(meta: dict[str, Any], math_sink: list[dict[str, Any]]) -> tuple
                     book_slug=meta["slug"], book_code=meta["code"], chapter=n,
                     rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=None,
                     out_refs=b_refs, out_srcs=b_srcs, out_terms=b_terms,
-                    math_sink=math_sink, ctx=ctx_label,
+                    math_sink=math_sink, ctx=ctx_label, plate_meta=plate_meta,
                 )
                 if "\\begin{tabular}" in env_raw:
                     cur_blocks.append(parse_tabular(env_raw, ckw))
@@ -1019,7 +1098,7 @@ def compile_book(meta: dict[str, Any], math_sink: list[dict[str, Any]]) -> tuple
                     book_slug=meta["slug"], book_code=meta["code"], chapter=n,
                     rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=None,
                     out_refs=b_refs, out_srcs=b_srcs, out_terms=b_terms,
-                    math_sink=math_sink, ctx=gid,
+                    math_sink=math_sink, ctx=gid, plate_meta=plate_meta,
                 )
                 rblock: dict[str, Any] = {
                     "type": "result",
@@ -1077,7 +1156,7 @@ def compile_book(meta: dict[str, Any], math_sink: list[dict[str, Any]]) -> tuple
                         book_slug=meta["slug"], book_code=meta["code"], chapter=n,
                         rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=None,
                         out_refs=b_refs, out_srcs=b_srcs, out_terms=b_terms,
-                        math_sink=math_sink, ctx=f"{ctx_label}:proof",
+                        math_sink=math_sink, ctx=f"{ctx_label}:proof", plate_meta=plate_meta,
                     )
                     for sp in sub_paras
                 ]
@@ -1129,7 +1208,7 @@ def compile_book(meta: dict[str, Any], math_sink: list[dict[str, Any]]) -> tuple
                 book_slug=meta["slug"], book_code=meta["code"], chapter=n,
                 rs_meta=rs_meta, sec_meta=sec_meta, bib_meta=bib_meta, xsee_map=None,
                 out_refs=b_refs, out_srcs=b_srcs, out_terms=b_terms,
-                math_sink=math_sink, ctx=ctx_label,
+                math_sink=math_sink, ctx=ctx_label, plate_meta=plate_meta,
             )
             cur_blocks.append({"type": "paragraph", "html": p_html, "refs": b_refs, "sources": b_srcs, "terms": b_terms})
             for tm in b_terms:
@@ -1525,9 +1604,7 @@ DOC_PATH_TO_SLUG = {d["relPath"]: d["slug"] for d in PUBLIC_DOCS}
 
 BOOK_DIR_TO_SLUG = {f"著作/{b['relPath']}": b["slug"] for b in ACTIVE_BOOKS}
 BOOK_DIR_TO_CODE = {f"著作/{b['relPath']}": b["code"] for b in ACTIVE_BOOKS}
-FROZEN_DIR_TO_SLUG = {
-    "著作/语言、文化与艺术/表达与传播/Ⅲ　论文图表设计与制作": "expr-3",
-}
+FROZEN_DIR_TO_SLUG: dict[str, str] = {}
 
 EXCLUDED_LINK_MARKERS = (
     "接入与维护",
@@ -1826,7 +1903,7 @@ def build_topology(
     built_division_extensions = [
         {
             "division": "语言、文化与艺术",
-            "activeSeries": "表达与传播（Ⅰ 中、Ⅱ 文、Ⅳ 公、Ⅴ 表；Ⅲ 图暂冻）",
+            "activeSeries": "表达与传播（Ⅰ 中、Ⅱ 文、Ⅲ 视、Ⅳ 公、Ⅴ 表）",
             "foundations": [
                 f for f in [
                     field_by_name.get("语言、符号与意义"),
@@ -1880,11 +1957,11 @@ def build_topology(
         {"id": "practice-1", "label": "知识体系的建构与发展", "short": "知 Ⅰ", "code": "知", "layer": 2, "kind": "discipline-book", "status": "active", "x": 150, "y": 488, "href": "/lixue/t/practice-1/", "question": books_full["practice-1"]["question"]},
         {"id": "practice-2", "label": "科学研究与工程建构", "short": "研 Ⅱ", "code": "研", "layer": 2, "kind": "discipline-book", "status": "active", "x": 345, "y": 488, "href": "/lixue/t/practice-2/", "question": books_full["practice-2"]["question"]},
         {"id": "practice-3", "label": "人与智能体的共同实践", "short": "共 Ⅲ", "code": "共", "layer": 2, "kind": "discipline-book", "status": "active", "x": 545, "y": 488, "href": "/lixue/t/practice-3/", "question": books_full["practice-3"]["question"]},
-        {"id": "expr-5", "label": "表达的一般理论", "short": "表 Ⅴ", "code": "表", "layer": 2, "kind": "discipline-book", "status": "active", "x": 770, "y": 462, "href": "/lixue/t/expr-5/", "question": books_full["expr-5"]["question"]},
-        {"id": "expr-1", "label": "中文表达", "short": "中 Ⅰ", "code": "中", "layer": 2, "kind": "discipline-book", "status": "active", "x": 685, "y": 556, "href": "/lixue/t/expr-1/", "question": books_full["expr-1"]["question"]},
-        {"id": "expr-2", "label": "学术论文写作", "short": "文 Ⅱ", "code": "文", "layer": 2, "kind": "discipline-book", "status": "active", "x": 850, "y": 556, "href": "/lixue/t/expr-2/", "question": books_full["expr-2"]["question"]},
-        {"id": "expr-4", "label": "公共传播", "short": "公 Ⅳ", "code": "公", "layer": 2, "kind": "discipline-book", "status": "active", "x": 1020, "y": 556, "href": "/lixue/t/expr-4/", "question": books_full["expr-4"]["question"]},
-        {"id": "expr-3", "label": "论文图表设计与制作", "short": "图 Ⅲ·冻", "code": "图", "layer": 2, "kind": "frozen-book", "status": "frozen", "x": 1020, "y": 622, "href": "/lixue/?node=expr-3", "question": FROZEN_BOOKS[0]["question"]},
+        {"id": "expr-5", "label": "表达的一般理论", "short": "表 Ⅴ", "code": "表", "layer": 2, "kind": "discipline-book", "status": "active", "x": 865, "y": 462, "href": "/lixue/t/expr-5/", "question": books_full["expr-5"]["question"]},
+        {"id": "expr-1", "label": "中文表达", "short": "中 Ⅰ", "code": "中", "layer": 2, "kind": "discipline-book", "status": "active", "x": 765, "y": 552, "href": "/lixue/t/expr-1/", "question": books_full["expr-1"]["question"]},
+        {"id": "expr-2", "label": "学术论文写作", "short": "文 Ⅱ", "code": "文", "layer": 2, "kind": "discipline-book", "status": "active", "x": 965, "y": 552, "href": "/lixue/t/expr-2/", "question": books_full["expr-2"]["question"]},
+        {"id": "expr-3", "label": "学术视觉呈现", "short": "视 Ⅲ", "code": "视", "layer": 2, "kind": "discipline-book", "status": "active", "x": 765, "y": 624, "href": "/lixue/t/expr-3/", "question": books_full["expr-3"]["question"]},
+        {"id": "expr-4", "label": "公共传播", "short": "公 Ⅳ", "code": "公", "layer": 2, "kind": "discipline-book", "status": "active", "x": 965, "y": 624, "href": "/lixue/t/expr-4/", "question": books_full["expr-4"]["question"]},
         {"id": "topic-academy", "label": "学术共同体", "short": "合论", "code": "学", "layer": 2, "kind": "synthesis", "status": "active", "x": 450, "y": 592, "href": "/lixue/doc/topic-academy/", "question": "概念何以必须继续展开？学术共同体如何维持或损害它所承认的原则？"},
         {"id": "topic-cross", "label": "诸书互校与回审", "short": "互校", "code": "校", "layer": 2, "kind": "synthesis", "status": "active", "x": 230, "y": 592, "href": "/lixue/doc/topic-cross-check/", "question": "同一个判断换一处条件在哪里变了意思？反例如何改写旧稿？"},
         # Layer 3: Reserved Future Divisions (Five Remaining Divisions of 八学部)
@@ -1923,7 +2000,10 @@ def build_topology(
         # 表达一般理论 -> 表达四专论
         {"from": "expr-5", "to": "expr-1", "type": "derive", "label": "汉语成意、留两解与风格创造"},
         {"from": "expr-5", "to": "expr-2", "type": "derive", "label": "作者判断、同行承认与作品自立"},
-        {"from": "expr-5", "to": "expr-3", "type": "derive", "label": "视觉比较关系（暂冻留位）"},
+        {"from": "expr-5", "to": "expr-3", "type": "derive", "label": "视觉语法、高级感四层本体与论文/演示双载体转换"},
+        {"from": "roots-4", "to": "expr-3", "type": "derive", "label": "视觉证据映射链、不可恢复性与反例自审"},
+        {"from": "roots-6", "to": "expr-3", "type": "derive", "label": "形式必然、秩序之美与证据正当优先律"},
+        {"from": "practice-2", "to": "expr-3", "type": "derive", "label": "实验度量、统计推断与可复现制图链"},
         {"from": "expr-5", "to": "expr-4", "type": "derive", "label": "个人公共传播、注意可见与五媒介实战"},
         {"from": "roots-5", "to": "expr-4", "type": "derive", "label": "平台设施、流量现实抽象与个人持续生产底账"},
         {"from": "roots-6", "to": "expr-4", "type": "derive", "label": "表达主权、真担责更正与反媚俗底线"},

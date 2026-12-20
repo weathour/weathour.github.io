@@ -853,14 +853,29 @@ body.lx-body {
 	display: block;
 }
 
+.lx-plate-svg {
+	width: 100%;
+	max-width: 680px;
+	height: auto;
+	background: #ffffff;
+	border-radius: 0.45rem;
+	border: 1px solid rgba(26, 30, 36, 0.08);
+}
+
 html.dark .lx-svg-diagram {
 	filter: invert(0.88) hue-rotate(180deg);
+}
+
+html.dark .lx-svg-diagram.lx-plate-svg {
+	filter: none;
 }
 
 .lx-diagram-caption {
 	margin-top: 0.55rem;
 	font-size: 0.8rem;
 	color: var(--lx-ink-muted);
+	text-align: left;
+	line-height: 1.6;
 }
 
 /* Epistemic Banner */

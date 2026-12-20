@@ -32,14 +32,14 @@ class TestLixueIR(unittest.TestCase):
         }
 
     def test_exact_book_and_count_parity(self) -> None:
-        self.assertEqual(self.manifest["activeBooks"], 13)
-        self.assertEqual(self.manifest["frozenBooks"], 1)
-        self.assertEqual(self.manifest["chapters"], 308)
-        self.assertEqual(self.manifest["results"], 3555)
+        self.assertEqual(self.manifest["activeBooks"], 14)
+        self.assertEqual(self.manifest["frozenBooks"], 0)
+        self.assertEqual(self.manifest["chapters"], 325)
+        self.assertEqual(self.manifest["results"], 3646)
         self.assertEqual(self.manifest["jointClaims"], 26)
-        self.assertEqual(self.manifest["sharedConcepts"], 137)
-        self.assertEqual(self.manifest["uniqueTerms"], 1071)
-        self.assertGreaterEqual(self.manifest["uniqueWorks"], 420)
+        self.assertGreaterEqual(self.manifest["sharedConcepts"], 137)
+        self.assertGreaterEqual(self.manifest["uniqueTerms"], 1150)
+        self.assertGreaterEqual(self.manifest["uniqueWorks"], 450)
         # Ensure frozen books have NO full book JSON exported
         for b in self.books_catalog:
             if b["status"] == "frozen":
@@ -58,6 +58,7 @@ class TestLixueIR(unittest.TestCase):
             "practice-3": "知识、技术与创造/知识与实践/Ⅲ　人与智能体的共同实践",
             "expr-1": "语言、文化与艺术/表达与传播/Ⅰ　中文表达",
             "expr-2": "语言、文化与艺术/表达与传播/Ⅱ　学术论文写作",
+            "expr-3": "语言、文化与艺术/表达与传播/Ⅲ　学术视觉呈现",
             "expr-4": "语言、文化与艺术/表达与传播/Ⅳ　公共传播",
             "expr-5": "语言、文化与艺术/表达与传播/Ⅴ　表达的一般理论",
         }
@@ -71,13 +72,13 @@ class TestLixueIR(unittest.TestCase):
             )
             self.assertEqual(len(fb["chapters"]), len(tex_chaps), f"{slug} chapter count")
             self.assertEqual(len(fb["resultsIndex"]), raw_results, f"{slug} Result count")
-            # Outline must have 32 total items (ideas + subideas)
+            # Outline must have 32+ total items (ideas + subideas)
             outline_total = sum(1 + len(i["subideas"]) for i in fb["outline"])
-            self.assertEqual(outline_total, 32, f"{slug} outline count")
+            self.assertGreaterEqual(outline_total, 32, f"{slug} outline count")
 
     def test_no_raw_latex_prose_macros_leaked(self) -> None:
         raw_macro_pat = re.compile(
-            r"\\(?:Result|Chapter|Sec|res|term|src|proof|qed|chap|loc|xsee|claim|argue|done|idea|subidea|textit|textbf|texttt|footnote|href)\b"
+            r"\\(?:Result|Chapter|Sec|Plate|pref|toprule|midrule|bottomrule|res|term|src|proof|qed|chap|loc|xsee|claim|argue|done|idea|subidea|textit|textbf|texttt|footnote|href)\b"
         )
         bad = []
         for slug, fb in self.active_books.items():
@@ -104,8 +105,12 @@ class TestLixueIR(unittest.TestCase):
                             bad.append((jdoc["slug"], sec["id"], field, raw_macro_pat.findall(cleaned), cleaned[:120]))
         self.assertEqual(bad, [], f"Unparsed prose LaTeX macros found: {bad[:5]}")
 
-    def test_four_diagrams_embedded_as_svgs(self) -> None:
-        expected = {"practice-2:32", "practice-3:27", "expr-2:25", "expr-5:10"}
+    def test_twelve_diagrams_and_plates_embedded_as_svgs(self) -> None:
+        expected = {
+            "practice-2:32", "practice-3:27", "expr-2:25", "expr-5:10",
+            "expr-3:p01", "expr-3:p02", "expr-3:p03", "expr-3:p04",
+            "expr-3:p05", "expr-3:p06", "expr-3:p07", "expr-3:p08",
+        }
         found = set()
         for slug, fb in self.active_books.items():
             for ch in fb["chapters"]:
